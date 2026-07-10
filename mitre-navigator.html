@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VANTA — MITRE ATT&CK Navigator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;600;700;800&family=JetBrains+Mono:wght@100;200;300;400;500&display=swap');
+:root{--void:#030304;--deep:#0a0814;--pc:#7b2eff;--nv:#a855f7;--vb:#c084fc;--pl:#c6a5ff;--wg:#f5f5ff;--danger:#ff3b6b;--success:#00e5b8;--warn:#ff9f45}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{overflow-x:hidden}
+body{background:var(--void);color:var(--wg);font-family:'JetBrains Mono',monospace;cursor:none;overflow-x:hidden;min-height:100%}
+#cursor{position:fixed;width:10px;height:10px;background:var(--vb);border-radius:50%;pointer-events:none;z-index:10000;transform:translate(-50%,-50%);transition:width .2s,height .2s;mix-blend-mode:screen}
+#cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(192,132,252,.45);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .4s cubic-bezier(.23,1,.32,1),height .4s cubic-bezier(.23,1,.32,1)}
+#hex-canvas,#rain-canvas,#trail-canvas,#glitter-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#hex-canvas{z-index:0}#rain-canvas{z-index:0;opacity:.08}#glitter-canvas{z-index:1}#trail-canvas{z-index:9998}
+#grain-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9995;opacity:.05;mix-blend-mode:overlay;image-rendering:pixelated}
+.plasma-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.p-orb{position:absolute;border-radius:50%;mix-blend-mode:screen}
+.po1{width:700px;height:580px;background:radial-gradient(ellipse,rgba(168,85,247,.18) 0%,rgba(123,46,255,.05) 50%,transparent 75%);filter:blur(110px);top:-200px;left:-160px;animation:orbA 36s ease-in-out infinite}
+.po2{width:580px;height:680px;background:radial-gradient(ellipse,rgba(192,132,252,.13) 0%,transparent 70%);filter:blur(130px);top:30%;right:-180px;animation:orbB 30s ease-in-out infinite}
+.po3{width:500px;height:500px;background:radial-gradient(circle,rgba(168,85,247,.11) 0%,transparent 70%);filter:blur(90px);bottom:5%;left:18%;animation:orbC 42s ease-in-out infinite}
+@keyframes orbA{0%,100%{transform:translate(0,0)}50%{transform:translate(140px,180px)}}
+@keyframes orbB{0%,100%{transform:translate(0,0)}50%{transform:translate(-120px,100px)}}
+@keyframes orbC{0%,100%{transform:translate(0,0)}50%{transform:translate(100px,-120px)}}
+.aurora{position:fixed;top:0;left:0;right:0;height:55vh;pointer-events:none;z-index:0;background:radial-gradient(ellipse 140% 75% at 25% 0%,rgba(168,85,247,.1) 0%,transparent 55%),radial-gradient(ellipse 90% 50% at 78% 0%,rgba(192,132,252,.06) 0%,transparent 50%);filter:blur(20px);animation:auroraPulse 14s ease-in-out infinite}
+@keyframes auroraPulse{0%,100%{opacity:.5}50%{opacity:.22}}
+.holo-grid{position:fixed;bottom:0;left:0;right:0;height:160px;pointer-events:none;z-index:0;opacity:.06;background:linear-gradient(0deg,rgba(168,85,247,.5) 0%,transparent 100%),repeating-linear-gradient(90deg,rgba(168,85,247,.3) 0px,rgba(168,85,247,.3) 1px,transparent 1px,transparent 80px),repeating-linear-gradient(0deg,rgba(168,85,247,.2) 0px,rgba(168,85,247,.2) 1px,transparent 1px,transparent 40px);mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.8) 100%);animation:gp 4s ease-in-out infinite}
+@keyframes gp{0%,100%{opacity:.06}50%{opacity:.13}}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.02) 2px,rgba(0,0,0,.02) 4px),radial-gradient(ellipse 80% 80% at 50% 50%,transparent 55%,rgba(0,0,0,.7) 100%);pointer-events:none;z-index:9997;animation:sd 10s linear infinite}
+@keyframes sd{from{background-position:0 0,center}to{background-position:0 80px,center}}
+.holo-scan-wrap{position:fixed;inset:0;pointer-events:none;z-index:9993;overflow:hidden}
+.holo-scan-line{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent 0%,rgba(157,92,255,.18) 8%,rgba(198,165,255,.9) 28%,#ecdcff 50%,rgba(198,165,255,.9) 72%,rgba(157,92,255,.18) 92%,transparent 100%);box-shadow:0 0 10px #ecdcff,0 0 28px rgba(198,165,255,.95),0 0 65px rgba(157,92,255,.4);opacity:0;transform:translateY(-4px)}
+.holo-scan-glow{position:absolute;left:0;right:0;top:0;height:110px;background:linear-gradient(180deg,rgba(192,132,252,.09) 0%,transparent 100%);opacity:0;transform:translateY(-110px)}
+#retina-gate{position:fixed;inset:0;z-index:800;background:var(--void);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .9s ease}
+#retina-gate.dismissed{opacity:0;pointer-events:none}
+.gate-corner{position:absolute;width:20px;height:20px}
+.gate-corner.tl{top:30px;left:30px;border-top:1px solid rgba(168,85,247,.5);border-left:1px solid rgba(168,85,247,.5)}
+.gate-corner.tr{top:30px;right:30px;border-top:1px solid rgba(168,85,247,.5);border-right:1px solid rgba(168,85,247,.5)}
+.gate-corner.bl{bottom:48px;left:30px;border-bottom:1px solid rgba(168,85,247,.5);border-left:1px solid rgba(168,85,247,.5)}
+.gate-corner.br{bottom:48px;right:30px;border-bottom:1px solid rgba(168,85,247,.5);border-right:1px solid rgba(168,85,247,.5)}
+.gate-title{font-size:9px;letter-spacing:.45em;color:rgba(168,85,247,.65);text-align:center}
+.gate-status{font-size:11px;letter-spacing:.26em;color:rgba(255,255,255,.45);text-align:center;min-height:20px;transition:color .4s}
+.gate-bar-wrap{width:260px;height:1px;background:rgba(255,255,255,.07)}
+.gate-bar{height:100%;background:linear-gradient(90deg,var(--nv),var(--vb));width:0;box-shadow:0 0 10px rgba(168,85,247,.8)}
+.gate-skip{font-size:9px;letter-spacing:.2em;color:rgba(255,255,255,.18);background:none;border:none;cursor:none;transition:color .3s;margin-top:4px}
+.gate-skip:hover{color:rgba(168,85,247,.7)}
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:52px;display:flex;align-items:center;padding:0 32px;gap:28px;background:rgba(3,3,4,.92);border-bottom:1px solid rgba(168,85,247,.1);backdrop-filter:blur(16px)}
+.nav-prism{position:absolute;bottom:-1px;left:0;right:0;height:2px;background:linear-gradient(90deg,#7b2eff,#a855f7,#c084fc,#7ac6ff,#a855f7,#7b2eff);background-size:300% 100%;animation:prismShift 6s linear infinite;opacity:.6}
+@keyframes prismShift{to{background-position:300% 0}}
+.nav-logo{font-family:'Sora',sans-serif;font-size:16px;font-weight:700;letter-spacing:.32em;color:var(--wg);text-shadow:0 0 18px rgba(168,85,247,.6)}
+.nav-logo span{color:var(--vb)}
+.nav-tag{font-size:9px;letter-spacing:.28em;color:var(--nv)}
+.nav-live{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--success);letter-spacing:.15em;margin-left:auto}
+.nav-time{font-size:9px;color:rgba(255,255,255,.22);letter-spacing:.1em}
+.nav-back{font-size:9px;letter-spacing:.16em;color:rgba(255,255,255,.35);text-decoration:none;transition:color .3s;cursor:none}
+.nav-back:hover{color:var(--pl)}
+.blink{width:5px;height:5px;border-radius:50%;animation:blink 1s ease-in-out infinite;display:inline-block}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.12}}
+main{position:relative;z-index:10;padding-top:52px}
+.sec{max-width:1540px;margin:0 auto;padding:26px 22px 0}
+.sec:last-of-type{padding-bottom:60px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:12px;flex-wrap:wrap}
+.sec-num{font-size:9px;letter-spacing:.35em;color:rgba(255,255,255,.2)}
+.sec-title{font-family:'Sora',sans-serif;font-size:18px;font-weight:700;color:var(--wg)}
+.sec-sub{font-size:9px;color:rgba(255,255,255,.25);letter-spacing:.1em;margin-left:auto}
+.chroma{animation:chromaT 12s ease-in-out infinite;display:inline-block}
+@keyframes chromaT{0%,84%,100%{text-shadow:none}86%{text-shadow:-2px 0 rgba(255,50,100,.7),2px 0 rgba(80,160,255,.7)}88%{text-shadow:none}}
+.hero-title{font-family:'Sora',sans-serif;font-size:clamp(26px,4vw,44px);font-weight:800;background:linear-gradient(90deg,var(--wg) 0%,var(--wg) 38%,var(--vb) 50%,var(--pl) 57%,var(--wg) 65%,var(--wg) 100%);background-size:300% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:textShimmer 9s ease-in-out infinite}
+@keyframes textShimmer{0%,75%,100%{background-position:200% center}80%{background-position:-200% center}}
+.panel{background:rgba(10,8,20,.52);border:1px solid rgba(168,85,247,.14);backdrop-filter:blur(22px) saturate(150%);position:relative;overflow:hidden;animation:panelGlow 6s ease-in-out infinite}
+.panel::before,.panel::after{content:'';position:absolute;width:14px;height:14px;z-index:3;pointer-events:none}
+.panel::before{top:0;left:0;border-top:1px solid rgba(168,85,247,.55);border-left:1px solid rgba(168,85,247,.55)}
+.panel::after{bottom:0;right:0;border-bottom:1px solid rgba(168,85,247,.55);border-right:1px solid rgba(168,85,247,.55)}
+@keyframes panelGlow{0%,100%{border-color:rgba(168,85,247,.1)}50%{border-color:rgba(168,85,247,.3);box-shadow:0 0 22px rgba(123,46,255,.12)}}
+.panel-scan{position:absolute;left:8px;right:8px;height:1px;top:0;background:linear-gradient(90deg,transparent,var(--vb),transparent);opacity:0;box-shadow:0 0 8px var(--vb);animation:pScan 7s ease-in-out infinite;z-index:3;pointer-events:none}
+@keyframes pScan{0%,100%{top:0;opacity:0}5%{opacity:1}50%{top:100%;opacity:.75}55%{opacity:0}}
+.holo-sheen{position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none;mix-blend-mode:screen;z-index:2}
+.metal-sweep{position:absolute;top:-60%;left:-160%;width:60%;height:220%;background:linear-gradient(105deg,transparent 35%,rgba(192,132,252,.14) 47%,rgba(255,255,255,.3) 50%,rgba(192,132,252,.14) 53%,transparent 65%);transform:skewX(-12deg);transition:left 1.1s cubic-bezier(.23,1,.32,1);pointer-events:none;z-index:2}
+.panel:hover .metal-sweep{left:160%}
+.ph{padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:.2em;color:var(--vb);flex-shrink:0;position:relative;z-index:1;flex-wrap:wrap;gap:6px}
+.ph-sub{color:rgba(255,255,255,.24);font-size:9px}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 2fr;gap:9px}
+.sc{padding:13px 16px;display:flex;flex-direction:column;position:relative;z-index:1}
+.sc-lbl{font-size:8px;letter-spacing:.2em;color:rgba(255,255,255,.28);margin-bottom:5px}
+.sc-val{font-family:'Sora',sans-serif;font-size:22px;font-weight:700;color:var(--wg)}
+.sc-chg{font-size:9px;margin-left:3px}
+.sc-bar{height:2px;background:rgba(255,255,255,.05);margin-top:7px;overflow:hidden}
+.sc-fill{height:100%}
+.bw{padding:11px 16px;display:flex;flex-direction:column;justify-content:center;gap:7px;position:relative;z-index:1}
+.prism-strip{height:3px;border-radius:2px;background:linear-gradient(90deg,#7b2eff,#a855f7,#c084fc,#7ac6ff,#a855f7,#7b2eff);background-size:300% 100%;animation:prismShift 5s linear infinite;box-shadow:0 0 10px rgba(168,85,247,.5)}
+.bw-lbl{font-size:9px;letter-spacing:.3em;color:rgba(255,255,255,.3)}
+.bw-val{font-family:'Sora',sans-serif;font-size:17px;font-weight:700;color:var(--vb)}
+.bw-sub{font-size:9px;color:rgba(255,255,255,.25);letter-spacing:.08em}
+.group-selector{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.gc{padding:14px 16px;border:1px solid rgba(168,85,247,.1);background:rgba(10,8,20,.4);position:relative;overflow:hidden;cursor:none;transition:all .3s;display:flex;flex-direction:column;gap:7px}
+.gc.on{border-color:rgba(168,85,247,.55);background:rgba(168,85,247,.07);box-shadow:0 0 18px rgba(168,85,247,.13)}
+.gc.on::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#7b2eff,#a855f7,#c084fc,#7b2eff);background-size:300% 100%;animation:prismShift 4s linear infinite}
+.gc:hover{border-color:rgba(168,85,247,.3)}
+.gc-av{width:36px;height:36px;border:1px solid rgba(168,85,247,.2);display:flex;align-items:center;justify-content:center;font-size:16px;position:relative;z-index:1}
+.gc-name{font-size:11px;font-weight:700;color:rgba(255,255,255,.7);letter-spacing:.04em;position:relative;z-index:1;transition:color .3s}
+.gc.on .gc-name{color:var(--vb)}
+.gc-apt{font-size:9px;color:rgba(255,255,255,.28);letter-spacing:.14em;position:relative;z-index:1}
+.gc-badge{font-size:7px;letter-spacing:.15em;padding:3px 8px;border:1px solid;text-transform:uppercase;display:inline-block;position:relative;z-index:1}
+.gc-tog{font-size:8px;letter-spacing:.18em;color:rgba(255,255,255,.2);position:relative;z-index:1;transition:color .3s}
+.gc.on .gc-tog{color:var(--success)}
+.gc-scan{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(168,85,247,.9),transparent);top:-1px;opacity:0}
+.gc:hover .gc-scan{opacity:1;animation:gcA .8s ease forwards}
+@keyframes gcA{from{top:0}to{top:100%}}
+.hm-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.hm-wrap::-webkit-scrollbar{height:4px}
+.hm-wrap::-webkit-scrollbar-track{background:rgba(255,255,255,.04)}
+.hm-wrap::-webkit-scrollbar-thumb{background:rgba(168,85,247,.3);border-radius:2px}
+.hm-grid{display:grid;grid-template-columns:repeat(14,minmax(110px,1fr));gap:2px;min-width:1548px}
+.tc-col{display:flex;flex-direction:column;gap:2px}
+.tc-hdr{background:rgba(168,85,247,.1);border-top:2px solid rgba(168,85,247,.5);padding:10px 8px 8px;font-size:8px;letter-spacing:.2em;color:rgba(192,132,252,.9);text-align:center;position:sticky;top:0;z-index:4;backdrop-filter:blur(10px)}
+.tc-hdr-id{font-size:6.5px;color:rgba(168,85,247,.5);margin-bottom:3px;letter-spacing:.1em}
+.tc-hdr-cnt{font-size:7px;color:rgba(255,255,255,.25);margin-top:4px}
+.tc{background:rgba(255,255,255,.023);border:1px solid rgba(255,255,255,.05);padding:7px 8px;font-size:8.5px;color:rgba(255,255,255,.42);cursor:none;transition:all .2s;min-height:44px;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden}
+.tc:hover{color:var(--wg);border-color:rgba(168,85,247,.5);z-index:2}
+.tc.h1{background:rgba(123,46,255,.18);border-color:rgba(123,46,255,.3);color:rgba(255,255,255,.6)}
+.tc.h2{background:rgba(168,85,247,.3);border-color:rgba(168,85,247,.5);color:rgba(255,255,255,.75)}
+.tc.h3{background:rgba(192,132,252,.46);border-color:rgba(192,132,252,.7);color:rgba(255,255,255,.88);box-shadow:0 0 8px rgba(192,132,252,.22)}
+.tc.h4{background:rgba(236,220,255,.52);border-color:#ecdcff;color:#0a0814;box-shadow:0 0 14px rgba(236,220,255,.42),0 0 28px rgba(168,85,247,.3)}
+.tc.h4 .tc-id{color:rgba(10,8,20,.5)}
+.tc.selected{outline:2px solid var(--vb);outline-offset:-2px;z-index:5}
+.tc-id{font-size:7px;letter-spacing:.08em;color:rgba(168,85,247,.7)}
+.tc-nm{font-size:8.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tc-dots{display:flex;gap:2px;margin-top:3px}
+.td-dot{width:5px;height:5px;border-radius:50%}
+.tc-scan{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(192,132,252,.8),transparent);top:-1px;opacity:0}
+.tc:hover .tc-scan{opacity:1;animation:tcA .6s ease forwards}
+@keyframes tcA{from{top:0}to{top:100%}}
+.leg-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 0 0}
+.leg-item{display:flex;align-items:center;gap:7px;font-size:9px;color:rgba(255,255,255,.38);letter-spacing:.1em}
+.leg-box{width:22px;height:14px;border:1px solid}
+.l0 .leg-box{background:rgba(255,255,255,.023);border-color:rgba(255,255,255,.07)}
+.l1 .leg-box{background:rgba(123,46,255,.18);border-color:rgba(123,46,255,.4)}
+.l2 .leg-box{background:rgba(168,85,247,.32);border-color:rgba(168,85,247,.6)}
+.l3 .leg-box{background:rgba(192,132,252,.48);border-color:rgba(192,132,252,.8);box-shadow:0 0 5px rgba(192,132,252,.28)}
+.l4 .leg-box{background:rgba(236,220,255,.52);border-color:#ecdcff;box-shadow:0 0 8px rgba(236,220,255,.38)}
+#detail-panel{position:fixed;right:-420px;top:0;bottom:0;width:400px;z-index:300;background:rgba(3,3,4,.97);border-left:1px solid rgba(168,85,247,.18);backdrop-filter:blur(28px);transition:right .5s cubic-bezier(.23,1,.32,1);display:flex;flex-direction:column;box-shadow:-6px 0 60px rgba(123,46,255,.12)}
+#detail-panel.open{right:0}
+#detail-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--vb),transparent)}
+.dp-close{position:absolute;top:20px;right:20px;font-size:9px;letter-spacing:.18em;color:rgba(255,255,255,.28);background:none;border:none;cursor:none;transition:color .2s}
+.dp-close:hover{color:var(--vb)}
+.dp-body{padding:52px 26px 28px;overflow-y:auto;flex:1}
+.dp-cls{font-size:8px;letter-spacing:.35em;color:var(--danger);margin-bottom:10px}
+.dp-id{font-size:11px;letter-spacing:.1em;color:var(--vb);margin-bottom:4px;font-weight:700}
+.dp-title{font-family:'Sora',sans-serif;font-size:20px;font-weight:700;line-height:1.2;margin-bottom:6px}
+.dp-tactic{font-size:9px;letter-spacing:.22em;color:rgba(255,255,255,.3);margin-bottom:18px}
+.dp-box{font-size:12px;line-height:1.85;color:rgba(255,255,255,.48);font-family:'Sora',sans-serif;font-weight:300;background:rgba(168,85,247,.04);border:1px solid rgba(168,85,247,.1);padding:14px;margin-bottom:18px}
+.dp-sec{font-size:8px;letter-spacing:.28em;color:rgba(168,85,247,.7);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid rgba(168,85,247,.12)}
+.dp-gr{display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(168,85,247,.05);border:1px solid rgba(168,85,247,.1);margin-bottom:6px}
+.dp-gr-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dp-gr-nm{font-size:10px;font-weight:700;flex:1;letter-spacing:.04em}
+.dp-gr-b{font-size:7px;letter-spacing:.14em;padding:3px 7px;border:1px solid}
+.dp-link{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid rgba(168,85,247,.2);background:rgba(168,85,247,.05);font-size:9px;color:var(--vb);letter-spacing:.16em;cursor:none;transition:all .25s;margin-top:4px;text-decoration:none}
+.dp-link:hover{background:rgba(168,85,247,.14)}
+.gc-wrap{position:fixed;bottom:48px;right:26px;width:64px;height:64px;z-index:500;cursor:none}
+.gc-ring-el{position:absolute;inset:-14px;border-radius:50%;border:1px solid rgba(168,85,247,.2);animation:gcRS 14s linear infinite;pointer-events:none}
+.gc-ring-el::before,.gc-ring-el::after{content:'';position:absolute;width:4px;height:4px;border-radius:50%;background:var(--vb);box-shadow:0 0 8px var(--vb)}
+.gc-ring-el::before{top:-2px;left:50%;transform:translateX(-50%)}
+.gc-ring-el::after{bottom:-2px;left:50%;transform:translateX(-50%)}
+@keyframes gcRS{to{transform:rotate(360deg)}}
+#gc-canvas{width:64px;height:64px;display:block;position:relative;z-index:1}
+.gc-panel{position:absolute;bottom:78px;right:0;width:212px;background:rgba(10,8,20,.9);border:1px solid rgba(168,85,247,.14);backdrop-filter:blur(20px);padding:14px 16px;opacity:0;transform:translateY(8px) scale(.96);transform-origin:bottom right;transition:all .3s cubic-bezier(.23,1,.32,1);pointer-events:none}
+.gc-wrap:hover .gc-panel{opacity:1;transform:translateY(0) scale(1)}
+.gc-pt{font-size:8px;letter-spacing:.25em;color:var(--nv);margin-bottom:10px}
+.gc-row-p{display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,.4);padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);letter-spacing:.1em}
+.gc-row-p:last-child{border-bottom:none}
+.gc-row-p b{color:var(--wg);font-weight:600}
+.status-bar{position:fixed;bottom:0;left:0;right:0;height:34px;background:rgba(3,3,4,.92);border-top:1px solid rgba(168,85,247,.1);display:flex;align-items:center;padding:0 32px;gap:32px;z-index:200;backdrop-filter:blur(10px)}
+.s-item{font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.2);display:flex;align-items:center;gap:6px}
+.s-on{color:var(--success)}.s-w{color:var(--warn)}
+.s-time{margin-left:auto;font-size:9px;color:rgba(255,255,255,.2)}
+</style>
+</head>
+<body>
+<div id="cursor"></div><div id="cursor-ring"></div>
+<div class="plasma-orbs"><div class="p-orb po1"></div><div class="p-orb po2"></div><div class="p-orb po3"></div></div>
+<div class="aurora"></div><div class="holo-grid"></div>
+<canvas id="hex-canvas"></canvas>
+<canvas id="grain-canvas" width="200" height="120"></canvas>
+<canvas id="glitter-canvas"></canvas>
+<canvas id="rain-canvas"></canvas>
+<canvas id="trail-canvas"></canvas>
+<div class="holo-scan-wrap"><div class="holo-scan-line" id="scan-line"></div><div class="holo-scan-glow" id="scan-glow"></div></div>
+<nav>
+  <a href="index.html" class="nav-back">&larr; VANTA</a>
+  <div class="nav-logo">V<span>&#9670;</span>ANTA</div>
+  <div class="nav-tag">// INTEL OPS &mdash; MITRE ATT&amp;CK NAVIGATOR</div>
+  <div class="nav-live"><div class="blink" style="background:var(--success)"></div>LIVE SYNC</div>
+  <div class="nav-time" id="nav-time">UTC 00:00:00</div>
+  <div class="nav-prism"></div>
+</nav>
+<main>
+<section class="sec">
+  <div class="sec-head"><div class="sec-num">// 00 &mdash; COMMAND OVERVIEW</div><span class="sec-sub" id="session-id">SESSION ATT-7741</span></div>
+  <h1 class="hero-title" style="margin-bottom:16px">MITRE ATT&amp;CK Navigator</h1>
+  <div class="stats-row">
+    <div class="panel sc"><div class="sc-lbl">TECHNIQUES MAPPED</div><div class="sc-val">84<span class="sc-chg" style="color:var(--nv)">&#9672;</span></div><div class="sc-bar"><div class="sc-fill" style="width:72%;background:linear-gradient(90deg,var(--pc),var(--nv))"></div></div></div>
+    <div class="panel sc"><div class="sc-lbl">THREAT GROUPS</div><div class="sc-val">5<span class="sc-chg" style="color:var(--danger)">&#9679;</span></div><div class="sc-bar"><div class="sc-fill" style="width:100%;background:linear-gradient(90deg,var(--danger),var(--nv))"></div></div></div>
+    <div class="panel sc"><div class="sc-lbl">TACTICS COVERED</div><div class="sc-val">14<span class="sc-chg" style="color:var(--vb)">&#9672;</span></div><div class="sc-bar"><div class="sc-fill" style="width:100%;background:linear-gradient(90deg,var(--pc),var(--vb))"></div></div></div>
+    <div class="panel sc"><div class="sc-lbl">CRITICAL OVERLAP</div><div class="sc-val">23<span class="sc-chg" style="color:var(--warn)">&uarr;</span></div><div class="sc-bar"><div class="sc-fill" style="width:46%;background:linear-gradient(90deg,var(--warn),var(--danger))"></div></div></div>
+    <div class="panel bw"><div class="prism-strip"></div><div class="bw-lbl">// ATT&amp;CK FRAMEWORK STATUS</div><div class="bw-val chroma">ENTERPRISE v14.1 INDEXED</div><div class="bw-sub">NVD LINKED &middot; 5 APTs ACTIVE &middot; REAL-TIME ATTRIBUTION</div></div>
+  </div>
+</section>
+<section class="sec">
+  <div class="sec-head"><div class="sec-num">// 01 &mdash; THREAT GROUP OVERLAY</div><h2 class="sec-title chroma">Active Threat Groups</h2><span class="sec-sub">CLICK TO TOGGLE</span></div>
+  <div class="group-selector" id="group-selector"></div>
+</section>
+<section class="sec" style="padding-bottom:60px">
+  <div class="sec-head"><div class="sec-num">// 02 &mdash; TECHNIQUE HEATMAP</div><h2 class="sec-title chroma" style="animation-delay:1s">ATT&amp;CK Matrix</h2><span class="sec-sub" id="hm-sub">84 TECHNIQUES &middot; 14 TACTICS</span></div>
+  <div class="panel" style="padding:0">
+    <div class="ph">// ENTERPRISE ATT&amp;CK &mdash; CLICK ANY CELL FOR TECHNIQUE DOSSIER<span class="ph-sub" id="active-lbl">ALL GROUPS OVERLAID</span></div>
+    <div style="padding:12px 14px 14px">
+      <div class="hm-wrap"><div class="hm-grid" id="hm-grid"></div></div>
+      <div class="leg-row">
+        <span style="font-size:9px;letter-spacing:.2em;color:rgba(255,255,255,.22);margin-right:8px">HEAT:</span>
+        <div class="leg-item l0"><div class="leg-box"></div>0 GROUPS</div>
+        <div class="leg-item l1"><div class="leg-box"></div>1 GROUP</div>
+        <div class="leg-item l2"><div class="leg-box"></div>2 GROUPS</div>
+        <div class="leg-item l3"><div class="leg-box"></div>3 GROUPS</div>
+        <div class="leg-item l4"><div class="leg-box"></div>4-5 GROUPS</div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="detail-panel">
+  <button class="dp-close" id="dp-close">[ CLOSE ] &times;</button>
+  <div class="dp-body">
+    <div class="dp-cls">// CLASSIFICATION OMEGA &middot; TECHNIQUE DOSSIER</div>
+    <div class="dp-id" id="dp-id">T0000</div>
+    <div class="dp-title" id="dp-title">&mdash;</div>
+    <div class="dp-tactic" id="dp-tactic">&mdash;</div>
+    <div class="dp-box" id="dp-desc"></div>
+    <div class="dp-sec">THREAT GROUP ATTRIBUTION</div>
+    <div id="dp-groups"></div>
+    <div class="dp-sec" style="margin-top:16px">DETECTION &amp; MITIGATION</div>
+    <div class="dp-box" id="dp-detect"></div>
+    <a class="dp-link" href="https://attack.mitre.org/techniques/" target="_blank">VIEW IN MITRE ATT&amp;CK <span>&rarr;</span></a>
+  </div>
+</div>
+<div class="gc-wrap" id="gc-wrap">
+  <div class="gc-ring-el"></div>
+  <canvas id="gc-canvas" width="64" height="64"></canvas>
+  <div class="gc-panel">
+    <div class="gc-pt">// VANTA QUANTUM CORE</div>
+    <div class="gc-row-p"><span>Network Stability</span><b id="gc-net">82%</b></div>
+    <div class="gc-row-p"><span>Threat Activity</span><b id="gc-threat" style="color:var(--warn)">ELEVATED</b></div>
+    <div class="gc-row-p"><span>Critical Overlaps</span><b style="color:var(--danger)">23 ACTIVE</b></div>
+    <div class="gc-row-p"><span>ATT&amp;CK Coverage</span><b style="color:var(--success)">84 MAPPED</b></div>
+    <div class="gc-row-p"><span>Core Status</span><b id="gc-status" style="color:var(--vb)">NOMINAL</b></div>
+  </div>
+</div>
+<div class="status-bar">
+  <div class="s-item"><span class="s-on">&bull;</span> QUANTUM LINK ACTIVE</div>
+  <div class="s-item"><span class="s-w">&#9650;</span> 23 CRITICAL OVERLAPS</div>
+  <div class="s-item">ATT&amp;CK: <span style="color:var(--success)">v14.1</span></div>
+  <div class="s-item">GROUPS: <span style="color:var(--wg)" id="active-count">5 ACTIVE</span></div>
+  <div class="s-time" id="sys-time">UTC 00:00:00</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+
+/* ─── CURSOR ─────────────────────────────────────────────────────────────── */
+const cursor=$('cursor'),ring=$('cursor-ring');
+let mx=-100,my=-100,rx=-100,ry=-100;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'});
+(function ac(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ac)})();
+function bch(el){el.addEventListener('mouseenter',()=>{cursor.style.width='18px';cursor.style.height='18px';ring.style.width='50px';ring.style.height='50px'});el.addEventListener('mouseleave',()=>{cursor.style.width='10px';cursor.style.height='10px';ring.style.width='36px';ring.style.height='36px'})}
+document.querySelectorAll('a,button,input').forEach(bch);
+
+/* ─── CLOCK ──────────────────────────────────────────────────────────────── */
+function clk(){const n=new Date(),p=x=>String(x).padStart(2,'0'),t=`UTC ${p(n.getUTCHours())}:${p(n.getUTCMinutes())}:${p(n.getUTCSeconds())}`;$('nav-time').textContent=t;$('sys-time').textContent=t}
+setInterval(clk,1000);clk();
+$('session-id').textContent='SESSION ATT-'+Math.floor(1000+Math.random()*8999);
+
+/* ─── TRAIL ──────────────────────────────────────────────────────────────── */
+const trC=$('trail-canvas'),trX=trC.getContext('2d'),trs=[];
+document.addEventListener('mousemove',e=>{for(let i=0;i<2;i++)trs.push({x:e.clientX+(Math.random()-.5)*5,y:e.clientY+(Math.random()-.5)*5,r:Math.random()*2+.4,a:.5+Math.random()*.3,vx:(Math.random()-.5)*.6,vy:-Math.random()*.7-.2,life:1})});
+(function at(){trC.width=innerWidth;trC.height=innerHeight;trX.clearRect(0,0,trC.width,trC.height);for(let i=trs.length-1;i>=0;i--){const p=trs[i];p.x+=p.vx;p.y+=p.vy;p.life-=.04;if(p.life<=0){trs.splice(i,1);continue}trX.beginPath();trX.arc(p.x,p.y,p.r*p.life,0,Math.PI*2);trX.fillStyle=`rgba(192,132,252,${p.a*p.life})`;trX.fill()}requestAnimationFrame(at)})();
+
+/* ─── MATRIX RAIN ────────────────────────────────────────────────────────── */
+const rnC=$('rain-canvas'),rnX=rnC.getContext('2d'),rcs=[],rch='0123456789ABCDEF';
+function iRn(){rnC.width=innerWidth;rnC.height=innerHeight;const n=Math.floor(rnC.width/22);for(let i=rcs.length;i<n;i++)rcs.push({x:i*22+4,y:Math.random()*rnC.height,s:.4+Math.random()*.5})}
+window.addEventListener('resize',iRn);iRn();
+(function ar(){rnX.fillStyle='rgba(3,3,4,.09)';rnX.fillRect(0,0,rnC.width,rnC.height);rnX.font='11px JetBrains Mono,monospace';rcs.forEach(c=>{rnX.fillStyle=`rgba(123,46,255,${.25+Math.random()*.25})`;rnX.fillText(rch[Math.floor(Math.random()*rch.length)],c.x,c.y);c.y+=c.s*11;if(c.y>rnC.height&&Math.random()>.975)c.y=-11});requestAnimationFrame(ar)})();
+
+/* ─── FILM GRAIN ─────────────────────────────────────────────────────────── */
+const grC=$('grain-canvas'),grX=grC.getContext('2d');
+(function ag(){const img=grX.createImageData(200,120);for(let i=0;i<img.data.length;i+=4){const v=Math.random()*60;img.data[i]=v*.5;img.data[i+1]=v*.3;img.data[i+2]=v;img.data[i+3]=Math.random()*70+12}grX.putImageData(img,0,0);requestAnimationFrame(ag)})();
+
+/* ─── GLITTER ─────────────────────────────────────────────────────────────── */
+const glC=$('glitter-canvas'),glX=glC.getContext('2d');
+function iGl(){glC.width=innerWidth;glC.height=Math.max(innerHeight,document.body.scrollHeight)}
+window.addEventListener('resize',iGl);setTimeout(iGl,200);
+const glP=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),life:Math.random(),speed:.004+Math.random()*.01,r:.5+Math.random()*1.6}));
+(function agl(){if(glC.width!==innerWidth)iGl();glX.clearRect(0,0,glC.width,glC.height);glP.forEach(p=>{p.life+=p.speed;if(p.life>1){p.life=0;p.x=Math.random();p.y=Math.random()}const a=Math.sin(p.life*Math.PI),px=p.x*glC.width,py=p.y*glC.height;glX.beginPath();glX.arc(px,py,p.r,0,Math.PI*2);glX.fillStyle=`rgba(${a>.7?'225,210,255':'192,132,252'},${a*.8})`;if(a>.6){glX.shadowColor='rgba(192,132,252,.8)';glX.shadowBlur=6}glX.fill();glX.shadowBlur=0});requestAnimationFrame(agl)})();
+
+/* ─── HEX GRID ────────────────────────────────────────────────────────────── */
+const hxC=$('hex-canvas'),hxX=hxC.getContext('2d');
+const HR=24,HCOL=HR*1.5,HROW=HR*Math.sqrt(3);
+let hexCells=[],hexMap={},baseCanvas=null;
+function bHG(){hxC.width=innerWidth;hxC.height=Math.max(innerHeight,document.body.scrollHeight);hexCells=[];hexMap={};const cols=Math.ceil(hxC.width/HCOL)+3,rows=Math.ceil(hxC.height/HROW)+3;for(let c=0;c<cols;c++)for(let r=0;r<rows;r++){const cell={c,r,x:c*HCOL,y:r*HROW+(c%2?HROW/2:0),e:0,te:0,idx:hexCells.length};hexCells.push(cell);hexMap[`${c},${r}`]=cell}hexCells.forEach(cell=>{const odd=cell.c%2;const dirs=odd?[[-1,0],[1,0],[0,-1],[0,1],[-1,1],[1,1]]:[[-1,-1],[1,-1],[0,-1],[-1,0],[1,0],[0,1]];cell.nb=dirs.map(([dc,dr])=>hexMap[`${cell.c+dc},${cell.r+dr}`]).filter(Boolean)});const bc=document.createElement('canvas');bc.width=hxC.width;bc.height=hxC.height;const bx=bc.getContext('2d');bx.beginPath();hexCells.forEach(({x,y})=>{for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);i===0?bx.moveTo(x+HR*Math.cos(a),y+HR*Math.sin(a)):bx.lineTo(x+HR*Math.cos(a),y+HR*Math.sin(a))}bx.closePath()});bx.strokeStyle='rgba(123,46,255,.07)';bx.lineWidth=.5;bx.stroke();baseCanvas=bc}
+bHG();window.addEventListener('resize',bHG);setTimeout(bHG,700);
+function tHW(si){const vis=new Set([si]);let front=[{cell:hexCells[si],d:0}];function step(){if(!front.length)return;const next=[];front.forEach(({cell,d})=>{cell.te=Math.max(cell.te,1-d*.11);if(d<9)cell.nb.forEach(nb=>{if(!vis.has(nb.idx)){vis.add(nb.idx);next.push({cell:nb,d:d+1})}})});front=next;if(front.length)setTimeout(step,30)}step()}
+function sHW(){if(hexCells.length)tHW(Math.floor(Math.random()*hexCells.length));setTimeout(sHW,1800+Math.random()*2400)}
+setTimeout(sHW,900);
+(function aHx(){hxX.clearRect(0,0,hxC.width,hxC.height);if(baseCanvas)hxX.drawImage(baseCanvas,0,0);hexCells.forEach(c=>{c.e+=(c.te-c.e)*.09;c.te*=.97;if(c.te<.005)c.te=0;if(c.e<.02)return;const e=c.e;hxX.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);i===0?hxX.moveTo(c.x+HR*Math.cos(a),c.y+HR*Math.sin(a)):hxX.lineTo(c.x+HR*Math.cos(a),c.y+HR*Math.sin(a))}hxX.closePath();hxX.fillStyle=`rgba(${e>.65?'157,92,255':'90,20,200'},${e*.13})`;hxX.fill();if(e>.65){hxX.shadowColor='rgba(192,132,252,.55)';hxX.shadowBlur=8*e}hxX.strokeStyle=`rgba(${e>.65?'192,132,252':'123,46,255'},${e*.52+.04})`;hxX.lineWidth=.7;hxX.stroke();hxX.shadowBlur=0});requestAnimationFrame(aHx)})();
+
+/* ─── HOLO SCANNER SWEEP ──────────────────────────────────────────────────── */
+const scL=$('scan-line'),scG=$('scan-glow');
+function trigScan(){const H=Math.max(innerHeight,document.body.scrollHeight),dur=6000+Math.random()*3000;let st=null;function step(ts){if(!st)st=ts;const p=(ts-st)/dur;if(p>=1){scL.style.opacity='0';scG.style.opacity='0';setTimeout(trigScan,12000+Math.random()*16000);return}const y=p*H,fi=Math.min(p*30,1),fo=1-Math.max(0,(p-.88)*8),op=fi*fo;scL.style.transform=`translateY(${y}px)`;scL.style.opacity=op;scG.style.transform=`translateY(${Math.max(0,y-105)}px)`;scG.style.opacity=op*.9;requestAnimationFrame(step)}requestAnimationFrame(step)}
+setTimeout(trigScan,7000);
+
+/* ─── RETINA SCANNER GATE ─────────────────────────────────────────────────── */
+const rC=$('retina-canvas'),rX=rC.getContext('2d');
+const rStart=Date.now();
+let rDismissed=false;
+const MSGS=['AWAITING BIOMETRIC INPUT...','IRIS PATTERN DETECTED','SCANNING 2,847 IRIS NODES...','CROSS-REFERENCING VANTA DATABASE...','MATCH CONFIRMED — ACCESS GRANTED'];
+function dismissGate(){if(rDismissed)return;rDismissed=true;$('retina-gate').classList.add('dismissed');setTimeout(()=>{$('retina-gate').style.display='none';decoratePanels();renderHeatmap()},950)}
+$('gate-skip').addEventListener('click',dismissGate);
+(function aR(){if(rDismissed)return;const elapsed=Date.now()-rStart;const W=280,H=280,cx=140,cy=148;
+rX.clearRect(0,0,W,H);
+rX.fillStyle='#030304';rX.fillRect(0,0,W,H);
+const phase=elapsed<600?0:elapsed<1400?1:elapsed<2600?2:elapsed<3400?3:4;
+const pp=phase===0?elapsed/600:phase===1?(elapsed-600)/800:phase===2?(elapsed-1400)/1200:phase===3?(elapsed-2600)/800:1;
+// Status text
+const msgIdx=Math.min(phase,MSGS.length-1);
+if($('gate-status').textContent!==MSGS[msgIdx]){$('gate-status').textContent=MSGS[msgIdx];$('gate-status').style.color=phase===4?'#00e5b8':'rgba(255,255,255,.45)'}
+// Bar
+$('gate-bar').style.width=((elapsed/3800)*100).toFixed(1)+'%';
+// Corner reticles
+const corners=[[cx-90,cy-90,1,1],[cx+90,cy-90,-1,1],[cx+90,cy+90,-1,-1],[cx-90,cy+90,1,-1]];
+corners.forEach(([x,y,dx,dy])=>{rX.strokeStyle=`rgba(168,85,247,${Math.min(elapsed/600,.7)})`;rX.lineWidth=1.5;rX.beginPath();rX.moveTo(x,y);rX.lineTo(x+dx*16,y);rX.moveTo(x,y);rX.lineTo(x,y+dy*16);rX.stroke()});
+// Outer circle
+rX.beginPath();rX.arc(cx,cy,80,0,Math.PI*2);rX.strokeStyle=`rgba(168,85,247,${Math.min(elapsed/600,.4)})`;rX.lineWidth=.8;rX.stroke();
+// Targeting lines
+rX.strokeStyle=`rgba(168,85,247,${Math.min(elapsed/600,.15)})`;rX.lineWidth=.5;
+rX.beginPath();rX.moveTo(cx-88,cy);rX.lineTo(cx+88,cy);rX.moveTo(cx,cy-88);rX.lineTo(cx,cy+88);rX.stroke();
+if(phase>=1){
+  const iP=Math.min(pp,1);
+  // Iris fill
+  const ig=rX.createRadialGradient(cx,cy,18,cx,cy,58);
+  ig.addColorStop(0,'rgba(123,46,255,'+(.8*iP)+')');
+  ig.addColorStop(.5,'rgba(168,85,247,'+(.55*iP)+')');
+  ig.addColorStop(1,'rgba(90,20,180,'+(.35*iP)+')');
+  rX.beginPath();rX.arc(cx,cy,58,0,Math.PI*2);rX.fillStyle=ig;rX.fill();
+  // Radial iris lines
+  for(let i=0;i<36;i++){const a=(i/36)*Math.PI*2;rX.beginPath();rX.moveTo(cx+22*Math.cos(a),cy+22*Math.sin(a));rX.lineTo(cx+55*Math.cos(a),cy+55*Math.sin(a));rX.strokeStyle=`rgba(192,132,252,${.25*iP})`;rX.lineWidth=.5;rX.stroke()}
+  // Concentric rings
+  [35,48].forEach(r=>{rX.beginPath();rX.arc(cx,cy,r,0,Math.PI*2);rX.strokeStyle=`rgba(168,85,247,${.2*iP})`;rX.lineWidth=.4;rX.stroke()});
+  // Pupil
+  const pg=rX.createRadialGradient(cx-4,cy-4,0,cx,cy,18);
+  pg.addColorStop(0,'#0a0814');pg.addColorStop(1,'#030304');
+  rX.beginPath();rX.arc(cx,cy,18,0,Math.PI*2);rX.fillStyle=pg;rX.fill();
+}
+if(phase>=2){
+  // Rotating scan arc
+  const scanA=(Date.now()*0.003)%( Math.PI*2);
+  rX.beginPath();rX.arc(cx,cy,58,scanA,scanA+Math.PI*.45);
+  rX.strokeStyle='rgba(192,132,252,.95)';rX.lineWidth=2;rX.shadowColor='rgba(192,132,252,.9)';rX.shadowBlur=10;rX.stroke();rX.shadowBlur=0;
+  // Counter arc
+  const scanB=(-Date.now()*0.0018)%(Math.PI*2);
+  rX.beginPath();rX.arc(cx,cy,48,scanB,scanB+Math.PI*.25);
+  rX.strokeStyle='rgba(168,85,247,.6)';rX.lineWidth=1;rX.stroke();
+  // Lit nodes
+  const nodeCount=Math.floor(pp*18);
+  for(let i=0;i<nodeCount;i++){const a=(i/18)*Math.PI*2;const nr=30+Math.sin(i*2.3)*14;const nx=cx+nr*Math.cos(a),ny=cy+nr*Math.sin(a);rX.beginPath();rX.arc(nx,ny,1.5,0,Math.PI*2);rX.fillStyle=`rgba(${i%3===0?'255,255,255':'192,132,252'},.8)`;rX.shadowColor='rgba(192,132,252,.8)';rX.shadowBlur=5;rX.fill();rX.shadowBlur=0}
+}
+if(phase>=3){
+  // Confirm glow
+  const cP=Math.min(pp,1),pulse=Math.sin(Date.now()*.008)*.5+.5;
+  const cg=rX.createRadialGradient(cx,cy,0,cx,cy,65);
+  cg.addColorStop(0,`rgba(0,229,184,${.3*cP})`);cg.addColorStop(1,'transparent');
+  rX.fillStyle=cg;rX.beginPath();rX.arc(cx,cy,65,0,Math.PI*2);rX.fill();
+  rX.beginPath();rX.arc(cx,cy,58,0,Math.PI*2);
+  rX.strokeStyle=`rgba(0,229,184,${.8*cP+pulse*.2})`;rX.lineWidth=2;rX.shadowColor='rgba(0,229,184,.9)';rX.shadowBlur=15;rX.stroke();rX.shadowBlur=0;
+}
+if(phase>=4&&!rDismissed){setTimeout(dismissGate,400)}
+requestAnimationFrame(aR)})();
+
+/* ─── MITRE DATA ──────────────────────────────────────────────────────────── */
+const GROUPS=[
+  {id:'g0',name:'PHANTOM NEXUS',apt:'APT-44',emoji:'⬡',color:'#ff3b6b',threat:'CRITICAL'},
+  {id:'g1',name:'VOID SERPENT', apt:'APT-29',emoji:'⬡',color:'#ff9f45',threat:'HIGH'},
+  {id:'g2',name:'IRON ECLIPSE', apt:'APT-31',emoji:'⬡',color:'#a855f7',threat:'HIGH'},
+  {id:'g3',name:'CRIMSON TIDE', apt:'APT-12',emoji:'⬡',color:'#c6a5ff',threat:'ELEVATED'},
+  {id:'g4',name:'SILVER WRAITH',apt:'APT-57',emoji:'⬡',color:'#00e5b8',threat:'CRITICAL'},
+];
+const TACTICS=[
+  {id:'TA0043',name:'RECON',full:'Reconnaissance'},
+  {id:'TA0042',name:'RES DEV',full:'Resource Development'},
+  {id:'TA0001',name:'INIT ACC',full:'Initial Access'},
+  {id:'TA0002',name:'EXEC',full:'Execution'},
+  {id:'TA0003',name:'PERSIST',full:'Persistence'},
+  {id:'TA0004',name:'PRIV ESC',full:'Privilege Escalation'},
+  {id:'TA0005',name:'DEF EVA',full:'Defense Evasion'},
+  {id:'TA0006',name:'CRED ACC',full:'Credential Access'},
+  {id:'TA0007',name:'DISCO',full:'Discovery'},
+  {id:'TA0008',name:'LAT MOV',full:'Lateral Movement'},
+  {id:'TA0009',name:'COLLECT',full:'Collection'},
+  {id:'TA0011',name:'C&C',full:'Command & Control'},
+  {id:'TA0010',name:'EXFIL',full:'Exfiltration'},
+  {id:'TA0040',name:'IMPACT',full:'Impact'},
+];
+const TECHNIQUES={
+  'TA0043':[
+    {id:'T1595',name:'Active Scanning',g:['g4'],desc:'Adversaries scan victim networks to discover viable targets, open ports, and running services.',det:'Monitor unusual outbound scanning traffic; deploy honeypots to detect recon probes.'},
+    {id:'T1597',name:'Search Closed Sources',g:['g0'],desc:'Threat actors purchase or obtain access to private vulnerability databases and threat intelligence services.',det:'Audit access to internal intel feeds; monitor dark web for mentions of your IP ranges.'},
+    {id:'T1598',name:'Phishing for Info',g:['g1','g3'],desc:'Targeted spear-phishing used to harvest credentials or learn about infrastructure before the main attack.',det:'Deploy anti-phishing gateways; train users to identify pretexting lures.'},
+    {id:'T1593',name:'Search Open Sites',g:['g0','g4'],desc:'Actors search publicly available websites, code repositories, and job postings for intel on the target.',det:'Audit public-facing repos for leaked credentials; monitor Shodan and Censys for your assets.'},
+    {id:'T1591',name:'Gather Org Info',g:['g1'],desc:'Collection of employee data, org chart details, and internal processes from social media or OSINT sources.',det:'Limit org chart visibility in public profiles; train staff on social engineering risks.'},
+    {id:'T1590',name:'Gather Network Info',g:['g2','g4'],desc:'Network topology, IP ranges, and DNS configurations harvested via passive and active enumeration.',det:'Minimise public DNS footprint; use split-horizon DNS to hide internal records.'},
+  ],
+  'TA0042':[
+    {id:'T1583',name:'Acquire Infrastructure',g:['g0','g4'],desc:'Adversaries rent servers, domains, or cloud instances to stage attacks and host C2 infrastructure.',det:'Monitor newly registered domains resembling your brand; track threat actor infrastructure via threat intel feeds.'},
+    {id:'T1586',name:'Compromise Accounts',g:['g1','g3'],desc:'Existing legitimate accounts are compromised and reused for operations to blend in with normal traffic.',det:'Enforce MFA on all public-facing services; monitor for credential stuffing patterns.'},
+    {id:'T1587',name:'Develop Capabilities',g:['g0','g2'],desc:'Custom malware, exploits, or tools developed specifically for this campaign to avoid known signatures.',det:'Rely on behavioral detection over signature-based; sandbox all email attachments.'},
+    {id:'T1588',name:'Obtain Capabilities',g:['g1'],desc:'Off-the-shelf tools, exploit kits, or commodity malware purchased or downloaded from underground markets.',det:'Block known C2 frameworks (Cobalt Strike, Metasploit) at the network perimeter.'},
+    {id:'T1584',name:'Compromise Infrastructure',g:['g2','g4'],desc:'Legitimate third-party infrastructure compromised to route attacks and evade reputation-based blocking.',det:'Evaluate supply chain risk; monitor outbound traffic to newly flagged IPs.'},
+    {id:'T1608',name:'Stage Capabilities',g:['g0','g3'],desc:'Malware and payloads uploaded to attack infrastructure ahead of delivery to targets.',det:'Monitor threat intel for indicators tied to pre-attack staging activity.'},
+  ],
+  'TA0001':[
+    {id:'T1566',name:'Phishing',g:['g1','g2','g3'],desc:'Malicious email attachments or links delivered to target users to obtain initial foothold.',det:'Deploy email security gateway; sandbox attachments; block macro-enabled Office files.'},
+    {id:'T1078',name:'Valid Accounts',g:['g0','g4'],desc:'Legitimate credentials used to authenticate directly, bypassing detection of exploitation attempts.',det:'Implement zero-trust architecture; alert on logins from new geos or impossible travel.'},
+    {id:'T1190',name:'Exploit Public App',g:['g2'],desc:'Public-facing web applications exploited via unpatched CVEs to gain initial server access.',det:'Patch within 72h of CVE publication; use WAF and virtual patching for critical services.'},
+    {id:'T1195',name:'Supply Chain Compromise',g:['g0','g1'],desc:'Malicious code injected into software updates, build systems, or third-party libraries.',det:'Enforce SBOM tracking; sign and verify all build artifacts; use dependency pinning.'},
+    {id:'T1133',name:'External Remote Svcs',g:['g3','g4'],desc:'VPN, RDP, and other remote access services used to establish persistence after credential theft.',det:'Restrict RDP to VPN-only; enforce MFA on all remote access; audit exposed services.'},
+    {id:'T1189',name:'Drive-by Compromise',g:['g3'],desc:'Victims compromised by visiting a malicious or compromised website that delivers exploit code.',det:'Use browser isolation; block known malicious domains via DNS filtering.'},
+  ],
+  'TA0002':[
+    {id:'T1059',name:'Command & Scripting',g:['g0','g1','g2'],desc:'PowerShell, cmd, bash, and other interpreters used to run attacker commands post-compromise.',det:'Enable PowerShell Script Block Logging; restrict execution policy; alert on encoded commands.'},
+    {id:'T1053',name:'Scheduled Task/Job',g:['g0','g2'],desc:'Scheduled tasks created to execute attacker payloads at intervals or on system events.',det:'Audit task scheduler logs; alert on tasks created by non-admin users.'},
+    {id:'T1047',name:'WMI Execution',g:['g1','g4'],desc:'Windows Management Instrumentation used to execute payloads and perform lateral movement stealthily.',det:'Monitor WMI activity logs; restrict WMI remote access to privileged accounts only.'},
+    {id:'T1204',name:'User Execution',g:['g3'],desc:'User is tricked into executing a malicious file or following a link to trigger payload delivery.',det:'User security awareness training; application whitelisting; controlled folder access.'},
+    {id:'T1106',name:'Native API',g:['g4'],desc:'Windows or Linux native APIs called directly to execute code and avoid detections on common execution paths.',det:'Monitor syscall patterns with EDR; flag unusual API call chains in process telemetry.'},
+    {id:'T1072',name:'Software Deployment Tools',g:['g0','g2'],desc:'Enterprise deployment tools such as SCCM or Ansible abused to distribute malicious payloads fleet-wide.',det:'Restrict deployment tool access; require code signing for all deployed packages.'},
+  ],
+  'TA0003':[
+    {id:'T1547',name:'Boot/Logon Autostart',g:['g0','g4'],desc:'Registry run keys, startup folders, or login items used to ensure persistence across reboots.',det:'Monitor registry run key modifications; alert on new entries in startup directories.'},
+    {id:'T1053',name:'Scheduled Task',g:['g1','g2'],desc:'Scheduled tasks registered to maintain persistent execution across user sessions.',det:'Baseline all scheduled tasks; alert on new task creation outside change windows.'},
+    {id:'T1136',name:'Create Account',g:['g3'],desc:'New user accounts created to maintain access even if the original compromise vector is remediated.',det:'Alert on account creation events; review all privileged account additions.'},
+    {id:'T1098',name:'Account Manipulation',g:['g0','g3'],desc:'Existing accounts modified to add permissions, reset passwords, or bypass security controls.',det:'Alert on privilege escalation events; audit group membership changes.'},
+    {id:'T1543',name:'Create/Modify Srv',g:['g2','g4'],desc:'System services created or modified to execute malicious code with elevated privileges.',det:'Monitor service creation events in Windows Event Log; use SYSMON Rule for services.'},
+    {id:'T1505',name:'Server Software Component',g:['g1'],desc:'Web shells or malicious plugins installed on servers to provide persistent remote access.',det:'File integrity monitoring on web roots; alert on new .php/.aspx files in public dirs.'},
+  ],
+  'TA0004':[
+    {id:'T1055',name:'Process Injection',g:['g0','g1','g2'],desc:'Malicious code injected into legitimate processes to evade detection and gain elevated privileges.',det:'Use EDR with memory scanning; alert on cross-process memory writes from unexpected parents.'},
+    {id:'T1548',name:'Bypass UAC',g:['g0','g3'],desc:'User Account Control bypassed via known techniques to elevate from standard to administrator.',det:'Enforce UAC at highest level; patch known UAC bypass vectors promptly.'},
+    {id:'T1134',name:'Token Impersonation',g:['g1','g4'],desc:'Windows access tokens manipulated or stolen to impersonate higher-privileged users.',det:'Monitor token manipulation API calls; restrict SeDebugPrivilege to essential accounts.'},
+    {id:'T1068',name:'Exploitation for PE',g:['g2'],desc:'Local kernel or service vulnerabilities exploited to escalate from user to system privileges.',det:'Apply kernel patches within SLA; use exploit mitigation features (ASLR, DEP, CFG).'},
+    {id:'T1611',name:'Escape to Host',g:['g4'],desc:'Containerized workloads exploited to break out to the host operating system.',det:'Enforce pod security policies; run containers as non-root; use read-only filesystems.'},
+    {id:'T1574',name:'Hijack Execution Flow',g:['g3'],desc:'DLL search order, PATH variables, or dynamic linker hijacked to load malicious code.',det:'Monitor DLL load events; enforce code signing; use Safe DLL Search Mode.'},
+  ],
+  'TA0005':[
+    {id:'T1562',name:'Impair Defenses',g:['g0','g2','g4'],desc:'Security tools, logging, and alerts disabled or tampered with to reduce detection probability.',det:'Alert on AV/EDR service stops; use tamper protection features; monitor event log clearing.'},
+    {id:'T1027',name:'Obfuscated Files',g:['g0','g1'],desc:'Payloads encoded, packed, or obfuscated to evade signature-based and static analysis detections.',det:'Deploy sandbox detonation for all downloaded executables; use dynamic analysis.'},
+    {id:'T1070',name:'Indicator Removal',g:['g2'],desc:'Log files, prefetch data, and forensic artefacts cleared to impede incident response.',det:'Forward logs in real-time to immutable SIEM; alert on log clearing events.'},
+    {id:'T1036',name:'Masquerading',g:['g1','g3'],desc:'Malware disguised as legitimate files using misleading names, icons, or metadata.',det:'Hash-based allow listing; PE metadata analysis; monitor for double-extension files.'},
+    {id:'T1497',name:'Virtualization Evasion',g:['g3'],desc:'Malware detects sandbox or VM environments and halts execution to avoid behavioural analysis.',det:'Use bare-metal analysis for critical samples; obfuscate sandbox indicators.'},
+    {id:'T1218',name:'System Binary Proxy',g:['g0','g4'],desc:'Legitimate Windows binaries (regsvr32, mshta, certutil) abused to proxy malicious code execution.',det:'Alert on LOLBIN usage patterns; restrict unnecessary system utilities via AppLocker.'},
+  ],
+  'TA0006':[
+    {id:'T1003',name:'OS Credential Dump',g:['g0','g1','g2'],desc:'LSASS process, SAM database, or NTDS.dit dumped to extract plaintext or hashed credentials.',det:'Enable Credential Guard; restrict LSASS access; alert on lsass.exe memory reads.'},
+    {id:'T1110',name:'Brute Force',g:['g2','g3'],desc:'Automated password guessing against authentication services to gain account access.',det:'Enforce account lockout policies; use CAPTCHA on login pages; monitor failed auth spikes.'},
+    {id:'T1056',name:'Input Capture',g:['g1','g4'],desc:'Keyloggers installed to capture credentials as users type them into authentication prompts.',det:'Endpoint behavioral monitoring; alert on kernel-level keyboard hook registration.'},
+    {id:'T1558',name:'Kerberoasting',g:['g0'],desc:'Service account tickets requested and cracked offline to recover plaintext service passwords.',det:'Enforce long random passwords on service accounts; monitor excessive TGS requests.'},
+    {id:'T1552',name:'Unsecured Credentials',g:['g3','g4'],desc:'Plaintext credentials found in scripts, configuration files, environment variables, or cloud metadata.',det:'Secret scanning in CI/CD; audit environment variables; use secrets management vaults.'},
+    {id:'T1557',name:'Adversary-in-the-Middle',g:['g2'],desc:'Network traffic intercepted via ARP poisoning or DNS spoofing to steal credentials in transit.',det:'Enforce HTTPS everywhere; use HSTS; deploy network-level anomaly detection.'},
+  ],
+  'TA0007':[
+    {id:'T1082',name:'System Information',g:['g0','g1','g3'],desc:'Victim OS version, hostname, hardware, and installed software enumerated for targeting decisions.',det:'Alert on mass WMI/registry queries from a single process; correlate with other TTPs.'},
+    {id:'T1046',name:'Network Service Scan',g:['g2','g4'],desc:'Internal network services discovered via port scanning to identify lateral movement targets.',det:'Monitor for internal Nmap-like scan patterns; deploy deception technology as tripwires.'},
+    {id:'T1083',name:'File & Dir Discovery',g:['g1','g3'],desc:'Sensitive files, configuration data, and credentials located by recursively traversing directories.',det:'File access auditing on sensitive directories; alert on mass file enumeration events.'},
+    {id:'T1057',name:'Process Discovery',g:['g0','g4'],desc:'Running processes enumerated to identify security tools, AV, and high-value application targets.',det:'Detect process list enumeration via EDR; correlate with other discovery activity.'},
+    {id:'T1018',name:'Remote System Discovery',g:['g2'],desc:'Internal network hosts and domain controllers discovered for lateral movement planning.',det:'Monitor LDAP queries; alert on domain controller enumeration from workstations.'},
+    {id:'T1087',name:'Account Discovery',g:['g4'],desc:'User and group accounts enumerated via net user, LDAP, or cloud APIs to plan privilege escalation.',det:'Alert on excessive LDAP account queries; monitor cloud IAM list operations.'},
+  ],
+  'TA0008':[
+    {id:'T1550',name:'Pass the Hash',g:['g0','g1','g2'],desc:'NTLM password hashes used directly for authentication without cracking the underlying password.',det:'Enforce Protected Users group; disable NTLM where possible; use Credential Guard.'},
+    {id:'T1021',name:'Remote Services',g:['g0','g3'],desc:'RDP, SSH, WinRM, or SMB used to access remote systems using compromised credentials.',det:'Restrict lateral movement protocols to jump hosts; enforce MFA for RDP.'},
+    {id:'T1563',name:'Remote Service Session Hijack',g:['g2','g4'],desc:'Active RDP or SSH sessions hijacked from other users on the same host.',det:'Monitor for unexpected session takeover events; enforce session timeout policies.'},
+    {id:'T1534',name:'Internal Spearphishing',g:['g1'],desc:'Phishing emails sent from compromised internal accounts to targets within the same organisation.',det:'Inspect internal email for phishing indicators; disable mail forwarding where unused.'},
+    {id:'T1570',name:'Lateral Tool Transfer',g:['g0','g3'],desc:'Tools and payloads transferred to remote systems using SMB shares, BITS jobs, or living-off-the-land methods.',det:'Monitor unusual file copy events between hosts; restrict SMB where not required.'},
+    {id:'T1080',name:'Taint Shared Content',g:['g4'],desc:'Shared drives, repositories, or wikis poisoned with malicious files for lateral propagation.',det:'File integrity monitoring on shared storage; alert on script drops in shared folders.'},
+  ],
+  'TA0009':[
+    {id:'T1005',name:'Data from Local Sys',g:['g0','g2'],desc:'Sensitive files collected from the victim host filesystem for exfiltration.',det:'Data loss prevention policies; monitor mass file reads followed by staging activity.'},
+    {id:'T1113',name:'Screen Capture',g:['g3','g4'],desc:'Periodic screenshots captured to monitor victim activity and gather intelligence.',det:'Alert on screen capture API calls from unexpected processes.'},
+    {id:'T1114',name:'Email Collection',g:['g1','g2'],desc:'Mailboxes exported or accessed via OWA/Graph API to harvest sensitive communications.',det:'Alert on mass mailbox exports; monitor OAuth consent grants to email-reading apps.'},
+    {id:'T1115',name:'Clipboard Data',g:['g3'],desc:'Clipboard contents monitored to capture copied credentials, keys, and sensitive data.',det:'Alert on clipboard monitoring API hooks; EDR behavioral rules for clipboard access.'},
+    {id:'T1119',name:'Automated Collection',g:['g0','g4'],desc:'Scripts used to automatically gather and stage data across multiple systems for bulk exfiltration.',det:'Monitor for automated file traversal and staging in temp directories.'},
+    {id:'T1074',name:'Data Staged',g:['g1','g2'],desc:'Collected data compressed and staged in a specific directory before exfiltration.',det:'Alert on large archive creation in temp/unusual directories; monitor compression tool use.'},
+  ],
+  'TA0011':[
+    {id:'T1071',name:'App Layer Protocol',g:['g0','g2','g4'],desc:'HTTP, HTTPS, DNS, or SMTP used to blend C2 traffic with legitimate network communications.',det:'SSL inspection for HTTPS C2; DNS query monitoring for DGA patterns.'},
+    {id:'T1573',name:'Encrypted Channel',g:['g0','g1'],desc:'C2 traffic encrypted with custom or standard protocols to prevent network-level inspection.',det:'JA3 fingerprinting for TLS anomalies; monitor certificate issuers for suspicious CAs.'},
+    {id:'T1572',name:'Protocol Tunneling',g:['g2','g3'],desc:'C2 traffic tunnelled inside DNS, ICMP, or other protocols to bypass egress filtering.',det:'Monitor DNS query volume; alert on ICMP with large payloads; inspect unusual protocols.'},
+    {id:'T1095',name:'Non-App Layer Protocol',g:['g3','g4'],desc:'Raw TCP/UDP sockets used for C2 to avoid application-layer proxies and inspection.',det:'Block unknown outbound ports at perimeter; require all traffic to route through proxies.'},
+    {id:'T1008',name:'Fallback Channels',g:['g0'],desc:'Multiple C2 channels configured so the implant falls back if primary infrastructure is blocked.',det:'Threat intel correlation to block all known actor infrastructure proactively.'},
+    {id:'T1132',name:'Data Encoding',g:['g1'],desc:'C2 traffic encoded with base64, XOR, or custom schemes to evade pattern-matching rules.',det:'Decode and inspect all HTTP POST bodies; alert on base64-heavy traffic to new domains.'},
+  ],
+  'TA0010':[
+    {id:'T1041',name:'Exfil over C2',g:['g0','g1','g2'],desc:'Data exfiltrated using the same C2 channel already established, minimising additional connections.',det:'Baseline normal upload volumes; alert on large outbound transfers to known C2 infrastructure.'},
+    {id:'T1029',name:'Scheduled Transfer',g:['g1','g3'],desc:'Data exfiltrated on a fixed schedule to blend with normal business traffic patterns.',det:'Monitor for periodic large file uploads; correlate timing with business-hour baselines.'},
+    {id:'T1537',name:'Transfer to Cloud',g:['g4'],desc:'Sensitive data uploaded directly to attacker-controlled cloud storage (S3, OneDrive, Mega).',det:'Block uploads to unsanctioned cloud storage; alert on large transfers to personal cloud endpoints.'},
+    {id:'T1030',name:'Data Transfer Size Limits',g:['g2','g4'],desc:'Exfiltration split into small chunks over time to avoid triggering volume-based DLP alerts.',det:'Track cumulative transfer volumes per destination; use behavioural DLP, not just threshold-based.'},
+    {id:'T1048',name:'Exfil over Alt Protocol',g:['g0','g3'],desc:'FTP, DNS, ICMP, or other alternative protocols used for exfiltration to bypass HTTPS-only DLP.',det:'Inspect all egress protocols; block FTP outbound; monitor DNS for long base64 subdomains.'},
+    {id:'T1567',name:'Exfil to Web Svc',g:['g1'],desc:'Data posted to legitimate web services (Pastebin, GitHub, Discord) to camouflage exfiltration.',det:'Block write access to code-sharing and paste sites; monitor for abnormal API POST volumes.'},
+  ],
+  'TA0040':[
+    {id:'T1486',name:'Data Encrypted',g:['g0','g1','g2'],desc:'Files encrypted with ransomware to deny victim access and demand payment.',det:'File integrity monitoring; honey files in key dirs; offline immutable backups.'},
+    {id:'T1499',name:'Endpoint DoS',g:['g3','g4'],desc:'Target systems flooded or crashed to degrade availability and distract from other attack phases.',det:'Rate limiting; DDoS protection; isolate impacted segments to contain the blast radius.'},
+    {id:'T1485',name:'Data Destruction',g:['g2'],desc:'Files, databases, or backups permanently deleted or overwritten to cause maximum damage.',det:'Offline cold backups; immutable storage; monitor for mass delete operations.'},
+    {id:'T1491',name:'Defacement',g:['g3'],desc:'Public-facing websites or internal portals modified to display attacker messages.',det:'File integrity monitoring on web roots; WAF rules blocking PUT/DELETE on content files.'},
+    {id:'T1529',name:'System Shutdown',g:['g2','g4'],desc:'Systems shut down or rebooted to disrupt operations or to complete wiping processes.',det:'Alert on mass remote shutdown commands; monitor for unusual BIOS/UEFI modification.'},
+    {id:'T1496',name:'Resource Hijacking',g:['g0','g4'],desc:'Victim compute resources hijacked for crypto-mining, significantly degrading system performance.',det:'Alert on sustained high CPU/GPU usage; monitor for crypto-mining pool connections.'},
+  ],
+};
+
+/* ─── GROUP STATE ─────────────────────────────────────────────────────────── */
+const activeGroups=new Set(['g0','g1','g2','g3','g4']);
+
+function renderGroups(){
+  $('group-selector').innerHTML=GROUPS.map(g=>`
+    <div class="gc${activeGroups.has(g.id)?' on':''}" id="gc-${g.id}" onclick="toggleGroup('${g.id}')">
+      <div class="gc-scan"></div>
+      <div class="gc-av" style="background:rgba(${hexToRgb(g.color)},.08);border-color:rgba(${hexToRgb(g.color)},.3)">
+        <span style="color:${g.color};text-shadow:0 0 8px ${g.color}">&#9670;</span>
+      </div>
+      <div class="gc-name">${g.name}</div>
+      <div class="gc-apt">${g.apt}</div>
+      <div class="gc-badge" style="color:${g.color};border-color:rgba(${hexToRgb(g.color)},.35)">${g.threat}</div>
+      <div class="gc-tog">${activeGroups.has(g.id)?'● OVERLAY ACTIVE':'○ OVERLAY OFF'}</div>
+    </div>`).join('');
+  document.querySelectorAll('.gc').forEach(bch);
+}
+function toggleGroup(id){
+  activeGroups.has(id)?activeGroups.delete(id):activeGroups.add(id);
+  renderGroups();decoratePanels();
+renderHeatmap();renderHeatmap();
+  $('active-count').textContent=activeGroups.size+' ACTIVE';
+  $('active-lbl').textContent=activeGroups.size===5?'ALL GROUPS OVERLAID':activeGroups.size+' GROUPS ACTIVE';
+}
+function hexToRgb(hex){const r=parseInt(hex.slice(1,3),16),g2=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return`${r},${g2},${b}`}
+
+/* ─── HEATMAP ─────────────────────────────────────────────────────────────── */
+let selectedCell=null;
+function renderHeatmap(){
+  const grid=$('hm-grid');
+  grid.innerHTML=TACTICS.map(tactic=>{
+    const techs=TECHNIQUES[tactic.id]||[];
+    const heat=techs.filter(t=>t.g.some(g=>activeGroups.has(g))).length;
+    return`<div class="tc-col">
+      <div class="tc-hdr">
+        <div class="tc-hdr-id">${tactic.id}</div>
+        ${tactic.name}
+        <div class="tc-hdr-cnt">${techs.length} TECHNIQUES</div>
+      </div>
+      ${techs.map(t=>{
+        const activeG=t.g.filter(g=>activeGroups.has(g));
+        const h=Math.min(activeG.length,4);
+        const isSelected=selectedCell===t.id;
+        return`<div class="tc${h>0?' h'+h:''}${isSelected?' selected':''}" onclick="openDossier('${t.id}','${tactic.full}')">
+          <div class="tc-scan"></div>
+          <div class="tc-id">${t.id}</div>
+          <div class="tc-nm" id="tcnm-${t.id.replace('.','')}">${t.name}</div>
+          ${activeG.length?`<div class="tc-dots">${activeG.map(gid=>{const grp=GROUPS.find(g=>g.id===gid);return`<div class="td-dot" style="background:${grp.color};box-shadow:0 0 4px ${grp.color}"></div>`}).join('')}</div>`:''}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+  decoratePanels();
+  /* Neural decode reveal */
+  setTimeout(()=>{
+    const chars='ABCDEF0123456789?#@!';
+    document.querySelectorAll('.tc-nm').forEach((el,i)=>{
+      const real=el.textContent;
+      let tick=0;const total=18;
+      const iv=setInterval(()=>{
+        tick++;
+        if(tick<total){
+          let scrambled='';
+          for(let j=0;j<real.length;j++){
+            scrambled+=tick/total>j/real.length?real[j]:chars[Math.floor(Math.random()*chars.length)];
+          }
+          el.textContent=scrambled;
+        } else {
+          el.textContent=real;clearInterval(iv);
+        }
+      },20+i*2);
+    });
+  },200);
+}
+
+/* ─── DETAIL DOSSIER ──────────────────────────────────────────────────────── */
+function openDossier(techId,tacticName){
+  let tech=null,grpName='';
+  for(const k of Object.keys(TECHNIQUES)){const found=TECHNIQUES[k].find(t=>t.id===techId);if(found){tech=found;break}}
+  if(!tech)return;
+  if(selectedCell===techId){closePanel();return}
+  selectedCell=techId;renderHeatmap();
+  $('dp-id').textContent=tech.id;
+  $('dp-title').textContent=tech.name;
+  $('dp-tactic').textContent='// TACTIC: '+tacticName.toUpperCase();
+  $('dp-desc').textContent='';
+  $('dp-detect').textContent='';
+  $('dp-groups').innerHTML='';
+  $('detail-panel').classList.add('open');
+  /* Decode reveal on description */
+  let t=0;const chars='ABCDEF0123456789?#@!';const descEl=$('dp-desc');const detEl=$('dp-detect');
+  const iv=setInterval(()=>{t++;const p=t/30;descEl.textContent=tech.desc.split('').map((c,i)=>p>i/tech.desc.length?c:chars[Math.floor(Math.random()*chars.length)]).join('');if(t>=30){descEl.textContent=tech.desc;clearInterval(iv)}},35);
+  let t2=0;setTimeout(()=>{const iv2=setInterval(()=>{t2++;const p=t2/30;detEl.textContent=tech.det.split('').map((c,i)=>p>i/tech.det.length?c:chars[Math.floor(Math.random()*chars.length)]).join('');if(t2>=30){detEl.textContent=tech.det;clearInterval(iv2)}},35)},400);
+  $('dp-groups').innerHTML=tech.g.map(gid=>{
+    const grp=GROUPS.find(g=>g.id===gid);
+    return`<div class="dp-gr">
+      <div class="dp-gr-dot" style="background:${grp.color};box-shadow:0 0 6px ${grp.color}"></div>
+      <div class="dp-gr-nm" style="color:${grp.color}">${grp.name}</div>
+      <span class="dp-gr-b" style="color:${grp.color};border-color:rgba(${hexToRgb(grp.color)},.35)">${grp.threat}</span>
+    </div>`;
+  }).join('');
+}
+function closePanel(){selectedCell=null;$('detail-panel').classList.remove('open');renderHeatmap()}
+$('dp-close').addEventListener('click',closePanel);
+bch($('dp-close'));
+
+/* ─── PANEL DECORATIONS ───────────────────────────────────────────────────── */
+function decoratePanels(){
+  document.querySelectorAll('.panel').forEach((p,i)=>{
+    if(p.dataset.deco)return;p.dataset.deco='1';
+    const sc=document.createElement('div');sc.className='panel-scan';sc.style.animationDelay=(-(i*.9))+'s';p.appendChild(sc);
+    const sh=document.createElement('div');sh.className='holo-sheen';p.appendChild(sh);
+    const sw=document.createElement('div');sw.className='metal-sweep';p.appendChild(sw);
+    p.style.animationDelay=(-(i*.65))+'s';
+    p.addEventListener('mousemove',e=>{const r=p.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;const hue=Math.round(x*300+220)%360;sh.style.background=`radial-gradient(ellipse 80% 80% at ${x*100}% ${y*100}%, hsla(${hue},90%,80%,.16) 0%, hsla(${(hue+60)%360},85%,75%,.08) 35%, transparent 70%)`;sh.style.opacity='1'});
+    p.addEventListener('mouseleave',()=>{sh.style.opacity='0'});
+  });
+}
+
+/* ─── GRAVITY CORE ────────────────────────────────────────────────────────── */
+const gcC=$('gc-canvas'),gcX=gcC.getContext('2d');
+let gcT=0;
+const gcP=Array.from({length:18},()=>({a:Math.random()*Math.PI*2,spd:.004+Math.random()*.008,d:28+Math.random()*18,sz:.8+Math.random()*1.6,life:Math.random(),ls:.008+Math.random()*.012}));
+(function aGC(){gcT+=.018;gcX.clearRect(0,0,64,64);const cx=32,cy=32;
+const grd=gcX.createRadialGradient(cx,cy,0,cx,cy,28);grd.addColorStop(0,'rgba(168,85,247,.42)');grd.addColorStop(.55,'rgba(123,46,255,.15)');grd.addColorStop(1,'transparent');gcX.fillStyle=grd;gcX.beginPath();gcX.arc(cx,cy,28,0,Math.PI*2);gcX.fill();
+const pulse=Math.sin(gcT*2.2)*.5+.5;
+gcX.beginPath();gcX.arc(cx,cy,26,0,Math.PI*2);gcX.strokeStyle=`rgba(192,132,252,${.2+pulse*.22})`;gcX.lineWidth=.6;gcX.shadowColor='rgba(192,132,252,.7)';gcX.shadowBlur=6+pulse*8;gcX.stroke();gcX.shadowBlur=0;
+const cg=gcX.createRadialGradient(cx-4,cy-4,0,cx,cy,16);cg.addColorStop(0,'#ecdcff');cg.addColorStop(.35,'#a855f7');cg.addColorStop(.7,'#7b2eff');cg.addColorStop(1,'#3a0fa0');
+gcX.beginPath();gcX.arc(cx,cy,16,0,Math.PI*2);gcX.fillStyle=cg;gcX.fill();
+const sa=gcT*1.4;gcX.beginPath();gcX.arc(cx,cy,16,sa,sa+.9);gcX.strokeStyle='rgba(255,255,255,.7)';gcX.lineWidth=1.5;gcX.shadowColor='#fff';gcX.shadowBlur=6;gcX.stroke();gcX.shadowBlur=0;
+const sb=-gcT*.8;gcX.beginPath();gcX.arc(cx,cy,16,sb,sb+.55);gcX.strokeStyle='rgba(192,132,252,.5)';gcX.lineWidth=.8;gcX.stroke();
+gcP.forEach(p=>{p.a+=p.spd;p.life+=p.ls;if(p.life>1){p.life=0;p.d=28+Math.random()*18}const a2=Math.sin(p.life*Math.PI),px=cx+p.d*Math.cos(p.a),py=cy+p.d*Math.sin(p.a);gcX.beginPath();gcX.arc(px,py,p.sz,0,Math.PI*2);gcX.fillStyle=`rgba(${a2>.6?'215,198,255':'157,92,255'},${a2*.85})`;if(a2>.5){gcX.shadowColor='rgba(192,132,252,.8)';gcX.shadowBlur=5}gcX.fill();gcX.shadowBlur=0});
+requestAnimationFrame(aGC)})();
+let gcNV=82;
+setInterval(()=>{gcNV=Math.max(60,Math.min(99,gcNV+(Math.random()-.48)*2));$('gc-net').textContent=gcNV.toFixed(0)+'%';const t=gcNV<72?'CRITICAL':gcNV<82?'ELEVATED':'NOMINAL',tc=gcNV<72?'var(--danger)':gcNV<82?'var(--warn)':'var(--success)';$('gc-threat').textContent=t;$('gc-threat').style.color=tc;$('gc-status').textContent=gcNV<72?'ALERT':gcNV<82?'MONITORING':'NOMINAL'},3200);
+
+/* ─── BOOT ─────────────────────────────────────────────────────────────────── */
+renderGroups();
+</script>
+</body>
+</html>

@@ -1,0 +1,3780 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VANTA — Global Cyber Intelligence Network</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Sora:wght@100;200;300;400;600;700;800&family=JetBrains+Mono:wght@100;200;300;400;500&family=Oswald:wght@700&display=swap');
+
+    :root {
+      --void: #050505;
+      --deep: #09090f;
+      --surface: #0d0d18;
+      --glass: rgba(255, 255, 255, 0.04);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --purple-core: #7b2eff;
+      --purple-mid: #9d5cff;
+      --purple-light: #c6a5ff;
+      --lavender: #d7c6ff;
+      --white-glow: #f5f5ff;
+      --accent: #edeaff;
+      --danger: #ff3b6b;
+      --success: #00e5b8;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--void);
+      color: var(--white-glow);
+      font-family: 'Sora', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ─── CUSTOM CURSOR ─── */
+    #cursor {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: var(--purple-light);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      transition: width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: screen;
+    }
+
+    #cursor-ring {
+      position: fixed;
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(198, 165, 255, 0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.4s cubic-bezier(0.23, 1, 0.32, 1), height 0.4s cubic-bezier(0.23, 1, 0.32, 1), transform 0.08s linear;
+    }
+
+    /* ─── NAVIGATION ─── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 24px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(5, 5, 5, 0.95) 0%, transparent 100%);
+    }
+
+    .nav-logo {
+      font-family: 'Sora', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      color: var(--white-glow);
+      text-shadow: 0 0 20px rgba(198, 165, 255, 0.5);
+    }
+
+    .nav-logo span {
+      color: var(--purple-light);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: rgba(255, 255, 255, 0.45);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--lavender);
+    }
+
+    .nav-cta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--purple-light);
+      border: 1px solid rgba(198, 165, 255, 0.3);
+      padding: 10px 20px;
+      background: rgba(123, 46, 255, 0.08);
+      cursor: none;
+      transition: all 0.3s;
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-cta:hover {
+      background: rgba(123, 46, 255, 0.2);
+      border-color: rgba(198, 165, 255, 0.6);
+      box-shadow: 0 0 20px rgba(123, 46, 255, 0.3);
+    }
+
+    /* ─── GLOBAL CANVAS ─── */
+    #bg-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    /* ─── SECTION BASE ─── */
+    section {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 120px 48px;
+      overflow: hidden;
+    }
+
+    /* ─── INTRO SEQUENCE ─── */
+    #intro {
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 99990;
+      background: #050505;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+    }
+
+    #intro.exit {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.02);
+    }
+
+    .intro-grid {
+      position: absolute;
+      inset: 0;
+      background: 
+        linear-gradient(rgba(123, 46, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(123, 46, 255, 0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-position: center;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .film-grain {
+      position: absolute;
+      inset: -100px;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      opacity: 0.04;
+      pointer-events: none;
+      z-index: 2;
+      animation: grainShift 0.6s steps(6) infinite;
+    }
+
+    @keyframes grainShift {
+      0%, 100% { transform: translate(0, 0); }
+      10% { transform: translate(-1%, -1%); }
+      20% { transform: translate(-2%, 1%); }
+      30% { transform: translate(1%, -2%); }
+      40% { transform: translate(-1%, 3%); }
+      50% { transform: translate(-2%, 1%); }
+      60% { transform: translate(1%, 2%); }
+      70% { transform: translate(3%, -2%); }
+      80% { transform: translate(2%, 1%); }
+      90% { transform: translate(-3%, -1%); }
+    }
+
+    .intro-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      color: #7b2eff;
+      margin-bottom: 40px;
+      opacity: 0;
+      z-index: 3;
+      text-shadow: 0 0 8px rgba(123, 46, 255, 0.5);
+      animation: fadeInUp 0.8s ease 0.5s forwards;
+    }
+
+    .intro-logo-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 450px;
+      height: 450px;
+      margin-bottom: 20px;
+    }
+
+    .intro-logo {
+      font-family: 'Oswald', 'Sora', sans-serif;
+      font-size: clamp(80px, 14vw, 150px);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #f5f5ff;
+      text-transform: uppercase;
+      opacity: 0;
+      z-index: 3;
+      text-shadow: -2px 0 0px rgba(255, 59, 107, 0.85), 2px 0 0px rgba(0, 120, 255, 0.85), 0 0 35px rgba(236, 220, 255, 0.3);
+      animation: fadeInLogo 1.2s ease 1s forwards, chromaPulse 8s ease-in-out infinite;
+    }
+
+    .intro-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.5em;
+      color: rgba(245, 245, 255, 0.6);
+      margin-top: 15px;
+      opacity: 0;
+      z-index: 3;
+      text-align: center;
+      animation: fadeInUp 0.8s ease 1.8s forwards;
+      text-transform: uppercase;
+    }
+
+    .intro-loading-container {
+      position: absolute;
+      bottom: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      z-index: 3;
+    }
+
+    .intro-loader {
+      width: 260px;
+      height: 2px;
+      background: rgba(123, 46, 255, 0.15);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 8px rgba(123, 46, 255, 0.1);
+      opacity: 0;
+      animation: fadeInUp 0.5s ease 2.2s forwards;
+    }
+
+    .intro-loader-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7b2eff, #c6a5ff);
+      box-shadow: 0 0 10px #c6a5ff;
+      animation: loadProgress 3.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) 2.2s forwards;
+    }
+
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      20% { width: 15%; }
+      50% { width: 45%; }
+      80% { width: 85%; }
+      100% { width: 100%; }
+    }
+
+    .intro-loading-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      color: rgba(245, 245, 255, 0.35);
+      opacity: 0;
+      animation: fadeInUp 0.5s ease 2.4s forwards;
+      text-transform: uppercase;
+    }
+
+    /* Tactical Corner Brackets */
+    .tactical-bracket {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: rgba(198, 165, 255, 0.35);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      animation: fadeInBrackets 1.5s ease 0.6s forwards;
+    }
+    .tactical-bracket.tl {
+      top: 40px;
+      left: 40px;
+      border-width: 2px 0 0 2px;
+    }
+    .tactical-bracket.tr {
+      top: 40px;
+      right: 40px;
+      border-width: 2px 2px 0 0;
+    }
+    .tactical-bracket.bl {
+      bottom: 40px;
+      left: 40px;
+      border-width: 0 0 2px 2px;
+    }
+    .tactical-bracket.br {
+      bottom: 40px;
+      right: 40px;
+      border-width: 0 2px 2px 0;
+    }
+
+    @keyframes fadeInBrackets {
+      from { opacity: 0; transform: scale(1.05); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInLogo {
+      from {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes glitch {
+
+      0%,
+      86%,
+      100% {
+        clip-path: none;
+        transform: none;
+        filter: none;
+      }
+
+      87% {
+        clip-path: polygon(0 15%, 100% 15%, 100% 35%, 0 35%);
+        transform: translate(-4px, 0);
+        filter: hue-rotate(60deg) brightness(1.4);
+      }
+
+      89% {
+        clip-path: polygon(0 55%, 100% 55%, 100% 75%, 0 75%);
+        transform: translate(4px, 0);
+        filter: hue-rotate(-40deg);
+      }
+
+      91% {
+        clip-path: none;
+        transform: translate(-2px, 0) skewX(-4deg);
+        filter: none;
+      }
+
+      93% {
+        transform: none;
+      }
+    }
+
+    @keyframes loaderSweep {
+      from {
+        left: -100%;
+      }
+
+      to {
+        left: 100%;
+      }
+    }
+
+    /* ─── NEW: CHROMATIC ABERRATION PULSE ─── */
+    @keyframes chromaPulse {
+
+      0%,
+      80%,
+      100% {
+        filter: drop-shadow(0 0 30px rgba(198, 165, 255, 0.2));
+      }
+
+      82% {
+        filter: drop-shadow(-3px 0 0 rgba(255, 50, 100, 0.6)) drop-shadow(3px 0 0 rgba(50, 150, 255, 0.6)) brightness(1.3);
+      }
+
+      84% {
+        filter: drop-shadow(0 0 30px rgba(198, 165, 255, 0.2));
+      }
+
+      86% {
+        filter: drop-shadow(-2px 0 0 rgba(255, 50, 100, 0.4)) drop-shadow(2px 0 0 rgba(50, 150, 255, 0.4));
+      }
+
+      88% {
+        filter: drop-shadow(0 0 30px rgba(198, 165, 255, 0.2));
+      }
+    }
+
+    /* ─── MAIN CONTENT ─── */
+    #main-content {
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+
+    #main-content.visible {
+      opacity: 1;
+    }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .hero-canvas-wrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #hero-canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      max-width: 1400px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 80px;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .hero-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.4em;
+      color: var(--purple-mid);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 20px;
+      height: 1px;
+      background: var(--purple-mid);
+    }
+
+    .hero-title {
+      font-size: clamp(42px, 5vw, 72px);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-title .highlight {
+      color: transparent;
+      background: linear-gradient(135deg, var(--purple-light), var(--purple-core));
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      line-height: 1.8;
+      color: rgba(255, 255, 255, 0.45);
+      max-width: 420px;
+      font-weight: 300;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      padding-top: 8px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--white-glow);
+      letter-spacing: -0.02em;
+    }
+
+    .stat-num .stat-change {
+      font-size: 11px;
+      color: var(--success);
+      margin-left: 4px;
+    }
+
+    .stat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      color: rgba(255, 255, 255, 0.3);
+      text-transform: uppercase;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--void);
+      background: var(--purple-light);
+      padding: 14px 28px;
+      border: none;
+      cursor: none;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.4s;
+    }
+
+    .btn-primary:hover::after {
+      left: 100%;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 30px rgba(198, 165, 255, 0.5);
+    }
+
+    .btn-ghost {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.5);
+      background: none;
+      border: none;
+      cursor: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.3s;
+    }
+
+    .btn-ghost:hover {
+      color: var(--lavender);
+    }
+
+    .btn-ghost .arrow {
+      transition: transform 0.3s;
+    }
+
+    .btn-ghost:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    .threat-level {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .threat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      color: rgba(255, 255, 255, 0.3);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .threat-label .level {
+      color: var(--danger);
+    }
+
+    .threat-bar-track {
+      width: 200px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .threat-bar-fill {
+      height: 100%;
+      width: 78%;
+      background: linear-gradient(90deg, var(--purple-core), var(--danger));
+      position: relative;
+    }
+
+    .threat-bar-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 20px;
+      height: 100%;
+      background: rgba(255, 59, 107, 0.5);
+      filter: blur(4px);
+      animation: threatPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes threatPulse {
+
+      0%,
+      100% {
+        opacity: 0.5;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    .live-feed {
+      position: absolute;
+      bottom: 40px;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      padding: 0 48px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      overflow: hidden;
+    }
+
+    .live-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--danger);
+      border-radius: 50%;
+      animation: blink 1s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.2;
+      }
+    }
+
+    .feed-track {
+      display: flex;
+      gap: 60px;
+      animation: feedScroll 20s linear infinite;
+      white-space: nowrap;
+    }
+
+    .feed-item {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.3);
+      letter-spacing: 0.1em;
+      display: flex;
+      gap: 16px;
+    }
+
+    .feed-item .feed-type {
+      color: var(--purple-mid);
+    }
+
+    .feed-item .feed-loc {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    @keyframes feedScroll {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .glass-glow {
+      box-shadow: 0 0 40px rgba(123, 46, 255, 0.1), inset 0 0 20px rgba(255, 255, 255, 0.02);
+    }
+
+    /* ─── MISSION ─── */
+    #mission {
+      background: linear-gradient(180deg, transparent, rgba(123, 46, 255, 0.03), transparent);
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .section-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.4em;
+      color: rgba(255, 255, 255, 0.2);
+    }
+
+    .section-title {
+      font-size: clamp(36px, 4vw, 56px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-align: center;
+    }
+
+    .section-title .dim {
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    .section-lead {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.4);
+      max-width: 580px;
+      text-align: center;
+      line-height: 1.8;
+      font-weight: 300;
+    }
+
+    .mission-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      max-width: 1200px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .mission-card {
+      background: var(--deep);
+      padding: 48px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      transition: background 0.3s, transform 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mission-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--purple-core);
+      transform: scaleX(0);
+      transition: transform 0.4s ease;
+    }
+
+    .mission-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .mission-card:hover {
+      background: rgba(123, 46, 255, 0.06);
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(198, 165, 255, 0.15);
+      color: var(--purple-light);
+      font-size: 18px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--white-glow);
+    }
+
+    .card-desc {
+      font-size: 13px;
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.35);
+      font-weight: 300;
+    }
+
+    /* ─── THREAT NETWORK ─── */
+    #threat-network {
+      position: relative;
+    }
+
+    .globe-container {
+      position: relative;
+      width: 600px;
+      height: 600px;
+      flex-shrink: 0;
+    }
+
+    #globe-canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .network-content {
+      max-width: 1400px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 560px;
+      gap: 100px;
+      align-items: center;
+    }
+
+    .network-left {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .threat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .threat-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      gap: 24px;
+      align-items: center;
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      transition: background 0.2s;
+    }
+
+    .threat-row:last-child {
+      border-bottom: none;
+    }
+
+    .threat-row:hover {
+      background: rgba(123, 46, 255, 0.05);
+    }
+
+    .threat-indicator {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      position: relative;
+      overflow: visible;
+    }
+
+    .threat-indicator::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      animation: ripplePing 2s ease-out infinite;
+      opacity: 0;
+    }
+
+    .threat-indicator.high {
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+      color: var(--danger);
+    }
+
+    .threat-indicator.med {
+      background: #ff9f45;
+      box-shadow: 0 0 8px #ff9f45;
+      color: #ff9f45;
+    }
+
+    .threat-indicator.low {
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      color: var(--success);
+    }
+
+    @keyframes ripplePing {
+      0% {
+        transform: scale(1);
+        opacity: 0.7;
+      }
+
+      100% {
+        transform: scale(4.5);
+        opacity: 0;
+      }
+    }
+
+    .threat-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .threat-region {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.3);
+      letter-spacing: 0.1em;
+    }
+
+    .threat-score {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--purple-light);
+    }
+
+    /* ─── AI ANALYST ─── */
+    #ai-analyst {
+      background: linear-gradient(180deg, transparent, rgba(123, 46, 255, 0.05) 50%, transparent);
+    }
+
+    @property --ba {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    .ai-terminal {
+      max-width: 800px;
+      width: 100%;
+      border: 1px solid transparent !important;
+      background: linear-gradient(rgba(5, 5, 5, 0.82), rgba(5, 5, 5, 0.82)) padding-box,
+        conic-gradient(from var(--ba), transparent 15%, #7b2eff 35%, #c6a5ff 50%, #7b2eff 65%, transparent 85%) border-box !important;
+      animation: rotateBa 8s linear infinite;
+      backdrop-filter: blur(40px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes rotateBa {
+      to {
+        --ba: 360deg;
+      }
+    }
+
+    .ai-terminal::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--purple-light), transparent);
+    }
+
+    .ai-header {
+      padding: 20px 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ai-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      color: var(--purple-light);
+    }
+
+    .ai-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--success);
+      letter-spacing: 0.15em;
+    }
+
+    .ai-body {
+      padding: 40px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-height: 340px;
+    }
+
+    .ai-message {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.5s ease;
+    }
+
+    .ai-message.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .ai-role {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      padding-top: 3px;
+      flex-shrink: 0;
+      width: 80px;
+    }
+
+    .ai-role.operator {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .ai-role.vanta {
+      color: var(--purple-mid);
+    }
+
+    .ai-text {
+      font-size: 14px;
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 300;
+    }
+
+    .ai-role.vanta+.ai-text {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .ai-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 16px;
+      background: var(--purple-light);
+      vertical-align: middle;
+      animation: cursorBlink 0.9s ease-in-out infinite;
+      margin-left: 2px;
+    }
+
+    @keyframes cursorBlink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0;
+      }
+    }
+
+    .ai-input-row {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      padding: 20px 28px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .ai-input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+      cursor: none;
+      letter-spacing: 0.05em;
+    }
+
+    .ai-input::placeholder {
+      color: rgba(255, 255, 255, 0.2);
+    }
+
+    .ai-send {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      color: var(--purple-light);
+      background: rgba(123, 46, 255, 0.15);
+      border: 1px solid rgba(198, 165, 255, 0.2);
+      padding: 8px 16px;
+      cursor: none;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+
+    .ai-send:hover {
+      background: rgba(123, 46, 255, 0.3);
+      box-shadow: 0 0 15px rgba(123, 46, 255, 0.3);
+    }
+
+    /* ─── ATTACK LIFECYCLE ─── */
+    #attack-lifecycle {
+      position: relative;
+    }
+
+    .lifecycle-chain {
+      max-width: 1100px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+    }
+
+    .lifecycle-item {
+      display: grid;
+      grid-template-columns: 80px 1fr 80px;
+      align-items: stretch;
+      position: relative;
+    }
+
+    .lifecycle-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: rgba(255, 255, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 24px;
+    }
+
+    .lifecycle-content {
+      padding: 28px 36px;
+      border-left: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      transition: background 0.3s;
+      cursor: default;
+    }
+
+    .lifecycle-item:last-child .lifecycle-content {
+      border-bottom: none;
+    }
+
+    .lifecycle-content:hover {
+      background: rgba(123, 46, 255, 0.04);
+    }
+
+    .lifecycle-content::before {
+      content: '';
+      position: absolute;
+      left: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--deep);
+      border: 1px solid rgba(198, 165, 255, 0.3);
+      transition: all 0.3s;
+    }
+
+    .lifecycle-content:hover::before {
+      background: var(--purple-core);
+      box-shadow: 0 0 12px var(--purple-core);
+      border-color: var(--purple-light);
+    }
+
+    .lifecycle-stage {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      color: var(--purple-mid);
+      text-transform: uppercase;
+    }
+
+    .lifecycle-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--white-glow);
+    }
+
+    .lifecycle-desc {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.35);
+      line-height: 1.6;
+      font-weight: 300;
+      max-width: 600px;
+    }
+
+    .lifecycle-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 24px;
+    }
+
+    .risk-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      padding: 5px 10px;
+      border: 1px solid;
+      text-transform: uppercase;
+    }
+
+    .risk-badge.critical {
+      color: var(--danger);
+      border-color: rgba(255, 59, 107, 0.3);
+    }
+
+    .risk-badge.high {
+      color: #ff9f45;
+      border-color: rgba(255, 159, 69, 0.3);
+    }
+
+    .risk-badge.medium {
+      color: var(--purple-light);
+      border-color: rgba(198, 165, 255, 0.3);
+    }
+
+    /* ─── PREDICTION ─── */
+    #prediction {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .prediction-layout {
+      max-width: 1200px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .prediction-left {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .forecast-items {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .forecast-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .forecast-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .forecast-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .forecast-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--purple-light);
+    }
+
+    .forecast-bar {
+      height: 2px;
+      background: rgba(255, 255, 255, 0.06);
+      position: relative;
+    }
+
+    .forecast-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple-core), var(--purple-light));
+      position: relative;
+      transition: width 1.5s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .forecast-fill::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: -2px;
+      width: 4px;
+      height: 6px;
+      background: var(--purple-light);
+      box-shadow: 0 0 8px var(--purple-light);
+    }
+
+    #prediction-canvas {
+      width: 100%;
+      height: 340px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(9, 9, 15, 0.5);
+    }
+
+    /* ─── THREAT ACTORS ─── */
+    #threat-actors {
+      position: relative;
+    }
+
+    .actors-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      max-width: 1100px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .actor-card {
+      background: var(--deep);
+      padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s, transform 0.15s ease;
+      cursor: default;
+      transform-style: preserve-3d;
+    }
+
+    .actor-card:hover {
+      background: rgba(123, 46, 255, 0.06);
+    }
+
+    .actor-avatar {
+      width: 56px;
+      height: 56px;
+      background: rgba(123, 46, 255, 0.1);
+      border: 1px solid rgba(198, 165, 255, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .actor-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .actor-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--white-glow);
+      letter-spacing: 0.02em;
+    }
+
+    .actor-origin {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .actor-threat {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .threat-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      padding: 4px 10px;
+      border: 1px solid;
+      text-transform: uppercase;
+    }
+
+    .threat-badge.critical {
+      color: var(--danger);
+      border-color: rgba(255, 59, 107, 0.3);
+      background: rgba(255, 59, 107, 0.05);
+    }
+
+    .threat-badge.high {
+      color: #ff9f45;
+      border-color: rgba(255, 159, 69, 0.3);
+      background: rgba(255, 159, 69, 0.05);
+    }
+
+    .threat-badge.elevated {
+      color: var(--purple-light);
+      border-color: rgba(198, 165, 255, 0.3);
+      background: rgba(198, 165, 255, 0.05);
+    }
+
+    .actor-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .actor-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 3px 8px;
+      text-transform: uppercase;
+    }
+
+    .actor-scan {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--purple-light), transparent);
+      transform: translateY(-1px);
+      transition: transform 0s;
+      opacity: 0;
+    }
+
+    .actor-card:hover .actor-scan {
+      opacity: 1;
+      transform: translateY(100px);
+      transition: transform 0.8s ease, opacity 0s;
+    }
+
+    /* NEW: HOLOGRAPHIC SHEEN on cards */
+    .holo-sheen {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      z-index: 2;
+    }
+
+    /* ─── ARCHITECTURE ─── */
+    #architecture {
+      position: relative;
+      background: linear-gradient(180deg, transparent, rgba(123, 46, 255, 0.03), transparent);
+    }
+
+    .arch-diagram {
+      max-width: 900px;
+      width: 100%;
+      position: relative;
+    }
+
+    #arch-canvas {
+      width: 100%;
+      height: 500px;
+    }
+
+    /* ─── FINAL ─── */
+    #final {
+      min-height: 80vh;
+      background: linear-gradient(180deg, transparent, rgba(123, 46, 255, 0.06));
+      text-align: center;
+    }
+
+    .final-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .final-title {
+      font-size: clamp(36px, 5vw, 72px);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .final-title .dim {
+      color: rgba(255, 255, 255, 0.15);
+    }
+
+    .final-title .glow {
+      color: transparent;
+      background: linear-gradient(135deg, var(--white-glow), var(--purple-light));
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .final-tagline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.5em;
+      color: rgba(255, 255, 255, 0.25);
+      text-transform: uppercase;
+    }
+
+    .final-actions {
+      display: flex;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    /* ─── INTEL POPUP ─── */
+    .intel-popup {
+      position: absolute;
+      padding: 16px 20px;
+      background: rgba(5, 5, 5, 0.92);
+      border: 1px solid rgba(198, 165, 255, 0.2);
+      backdrop-filter: blur(20px);
+      pointer-events: none;
+      z-index: 20;
+      opacity: 0;
+      transition: opacity 0.3s;
+      min-width: 200px;
+    }
+
+    .intel-popup.show {
+      opacity: 1;
+    }
+
+    .intel-popup-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.3em;
+      color: var(--purple-mid);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .intel-popup-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 6px;
+    }
+
+    .intel-popup-key {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.3);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .intel-popup-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 0.05em;
+    }
+
+    .intel-popup-val.danger {
+      color: var(--danger);
+    }
+
+    /* ─── SCROLL INDICATOR ─── */
+    .scroll-hint {
+      position: absolute;
+      bottom: 40px;
+      right: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0.4;
+      animation: scrollFloat 2s ease-in-out infinite;
+    }
+
+    .scroll-hint span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.25em;
+      color: rgba(255, 255, 255, 0.5);
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(180deg, transparent, rgba(198, 165, 255, 0.4));
+    }
+
+    @keyframes scrollFloat {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(6px);
+      }
+    }
+
+    /* ─── STATUS BAR ─── */
+    .status-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: rgba(5, 5, 5, 0.9);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      padding: 0 48px;
+      gap: 40px;
+      z-index: 900;
+      backdrop-filter: blur(10px);
+    }
+
+    .status-item {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      color: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-item .online {
+      color: var(--success);
+    }
+
+    .status-item .warn {
+      color: #ff9f45;
+    }
+
+    .status-time {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.2);
+      letter-spacing: 0.1em;
+    }
+
+    /* ─── DIVIDER ─── */
+    .section-divider {
+      width: 100%;
+      max-width: 1200px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent);
+      margin: 0 auto;
+    }
+
+    /* ─── SCAN LINES (existing) ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.018) 2px, rgba(0, 0, 0, 0.018) 4px),
+        radial-gradient(ellipse 80% 80% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
+      pointer-events: none;
+      z-index: 9997;
+      animation: scanDrift 10s linear infinite;
+    }
+
+    @keyframes scanDrift {
+      from {
+        background-position: 0 0, center;
+      }
+
+      to {
+        background-position: 0 80px, center;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════════════════
+     NEW PREMIUM EFFECTS
+  ═══════════════════════════════════════════════════════════════════════════ */
+
+    /* ─── PLASMA ORBS ─── */
+    .plasma-orbs-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .p-orb {
+      position: absolute;
+      border-radius: 50%;
+      mix-blend-mode: screen;
+    }
+
+    .po1 {
+      width: 800px;
+      height: 600px;
+      background: radial-gradient(ellipse, rgba(198, 165, 255, 0.18) 0%, rgba(123, 46, 255, 0.06) 45%, transparent 70%);
+      filter: blur(90px);
+      top: -200px;
+      left: -200px;
+      animation: orbDrift1 38s ease-in-out infinite;
+    }
+
+    .po2 {
+      width: 600px;
+      height: 700px;
+      background: radial-gradient(ellipse, rgba(157, 92, 255, 0.14) 0%, rgba(90, 20, 200, 0.04) 50%, transparent 70%);
+      filter: blur(110px);
+      top: 25%;
+      right: -150px;
+      animation: orbDrift2 30s ease-in-out infinite;
+    }
+
+    .po3 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(215, 198, 255, 0.13) 0%, transparent 65%);
+      filter: blur(80px);
+      bottom: 5%;
+      left: 15%;
+      animation: orbDrift3 44s ease-in-out infinite;
+    }
+
+    .po4 {
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, rgba(255, 80, 200, 0.07) 0%, rgba(123, 46, 255, 0.05) 40%, transparent 70%);
+      filter: blur(70px);
+      top: 55%;
+      left: 45%;
+      animation: orbDrift4 26s ease-in-out infinite;
+    }
+
+    .po5 {
+      width: 300px;
+      height: 420px;
+      background: radial-gradient(ellipse, rgba(80, 180, 255, 0.06) 0%, rgba(123, 46, 255, 0.04) 50%, transparent 70%);
+      filter: blur(85px);
+      top: 15%;
+      left: 55%;
+      animation: orbDrift5 35s ease-in-out infinite;
+    }
+
+    .po6 {
+      width: 550px;
+      height: 350px;
+      background: radial-gradient(ellipse, rgba(198, 165, 255, 0.1) 0%, transparent 70%);
+      filter: blur(100px);
+      bottom: -80px;
+      right: 25%;
+      animation: orbDrift6 42s ease-in-out infinite;
+    }
+
+    @keyframes orbDrift1 {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+        opacity: 0.75;
+      }
+
+      25% {
+        transform: translate(140px, 100px);
+        opacity: 0.95;
+      }
+
+      50% {
+        transform: translate(70px, 220px);
+        opacity: 0.6;
+      }
+
+      75% {
+        transform: translate(-50px, 140px);
+        opacity: 0.85;
+      }
+    }
+
+    @keyframes orbDrift2 {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+        opacity: 0.65;
+      }
+
+      33% {
+        transform: translate(-120px, -70px);
+        opacity: 0.85;
+      }
+
+      66% {
+        transform: translate(-60px, 120px);
+        opacity: 0.55;
+      }
+    }
+
+    @keyframes orbDrift3 {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+        opacity: 0.7;
+      }
+
+      40% {
+        transform: translate(100px, -120px);
+        opacity: 0.9;
+      }
+
+      70% {
+        transform: translate(-70px, 60px);
+        opacity: 0.6;
+      }
+    }
+
+    @keyframes orbDrift4 {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+        opacity: 0.55;
+      }
+
+      50% {
+        transform: translate(-100px, -140px);
+        opacity: 0.75;
+      }
+    }
+
+    @keyframes orbDrift5 {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+        opacity: 0.6;
+      }
+
+      35% {
+        transform: translate(80px, 100px);
+        opacity: 0.8;
+      }
+
+      70% {
+        transform: translate(-50px, -70px);
+        opacity: 0.5;
+      }
+    }
+
+    @keyframes orbDrift6 {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+        opacity: 0.7;
+      }
+
+      45% {
+        transform: translate(-120px, -100px);
+        opacity: 0.9;
+      }
+    }
+
+    /* ─── AURORA BACKGROUND ─── */
+    .aurora-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 55vh;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 130% 70% at 20% 0%, rgba(123, 46, 255, 0.10) 0%, transparent 55%),
+        radial-gradient(ellipse 90% 50% at 80% 0%, rgba(198, 165, 255, 0.07) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(255, 80, 200, 0.04) 0%, transparent 60%);
+      filter: blur(18px);
+      animation: auroraPulse 14s ease-in-out infinite;
+    }
+
+    @keyframes auroraPulse {
+
+      0%,
+      100% {
+        opacity: 0.45;
+        transform: scaleX(1) scaleY(1);
+      }
+
+      25% {
+        opacity: 0.7;
+        transform: scaleX(1.06) scaleY(1.12);
+      }
+
+      50% {
+        opacity: 0.35;
+        transform: scaleX(0.97) scaleY(0.92);
+      }
+
+      75% {
+        opacity: 0.6;
+        transform: scaleX(1.04) scaleY(1.06);
+      }
+    }
+
+    /* ─── HOLOGRAPHIC SCANNER ─── */
+    .holo-scan-wrap {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9993;
+      overflow: hidden;
+    }
+
+    .holo-scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg,
+          transparent 0%,
+          rgba(123, 46, 255, 0.2) 8%,
+          rgba(198, 165, 255, 0.9) 25%,
+          rgba(255, 255, 255, 1) 50%,
+          rgba(198, 165, 255, 0.9) 75%,
+          rgba(123, 46, 255, 0.2) 92%,
+          transparent 100%);
+      box-shadow:
+        0 0 8px rgba(255, 255, 255, 0.8),
+        0 0 25px rgba(198, 165, 255, 0.9),
+        0 0 60px rgba(123, 46, 255, 0.7),
+        0 -3px 0 rgba(255, 50, 120, 0.25),
+        0 3px 0 rgba(50, 130, 255, 0.25);
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    .holo-scan-glow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 100px;
+      background: linear-gradient(180deg, rgba(198, 165, 255, 0.06) 0%, transparent 100%);
+      opacity: 0;
+      transform: translateY(-105px);
+    }
+
+    .holo-scan-afterburn {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, rgba(198, 165, 255, 0.3), transparent);
+      box-shadow: 0 0 10px rgba(198, 165, 255, 0.4);
+      opacity: 0;
+      transform: translateY(-4px);
+      filter: blur(1px);
+    }
+
+    /* ─── NEON VEIN CANVAS ─── */
+    #vein-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── MICRO NEON ORBS CANVAS ─── */
+    #micro-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ─── PRISM EDGE FLICKER ─── */
+    @keyframes prismEdge {
+
+      0%,
+      90%,
+      100% {
+        box-shadow: none;
+      }
+
+      92% {
+        box-shadow: -2px 0 8px rgba(255, 50, 100, 0.3), 2px 0 8px rgba(50, 150, 255, 0.3), 0 0 20px rgba(198, 165, 255, 0.2);
+      }
+
+      95% {
+        box-shadow: none;
+      }
+
+      97% {
+        box-shadow: -1px 0 5px rgba(255, 50, 100, 0.2), 1px 0 5px rgba(50, 150, 255, 0.2);
+      }
+    }
+
+    .actor-card {
+      animation: prismEdge 9s ease-in-out infinite;
+    }
+
+    .actor-card:nth-child(2) {
+      animation-delay: 1.5s;
+    }
+
+    .actor-card:nth-child(3) {
+      animation-delay: 3s;
+    }
+
+    .actor-card:nth-child(4) {
+      animation-delay: 4.5s;
+    }
+
+    .actor-card:nth-child(5) {
+      animation-delay: 6s;
+    }
+
+    .actor-card:nth-child(6) {
+      animation-delay: 7.5s;
+    }
+
+    /* ─── ENERGY RING on hero stats ─── */
+    @keyframes energyRing {
+      0% {
+        box-shadow: 0 0 0 0 rgba(198, 165, 255, 0.4);
+      }
+
+      70% {
+        box-shadow: 0 0 0 8px rgba(198, 165, 255, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(198, 165, 255, 0);
+      }
+    }
+
+    .card-icon {
+      animation: energyRing 3s ease-out infinite;
+    }
+
+    /* ─── NEON TEXT SHIMMER on section titles ─── */
+    @keyframes textShimmer {
+
+      0%,
+      75%,
+      100% {
+        background-position: 200% center;
+      }
+
+      80% {
+        background-position: -200% center;
+      }
+    }
+
+    .section-title {
+      background: linear-gradient(90deg, var(--white-glow) 0%, var(--white-glow) 40%, var(--purple-light) 50%, var(--lavender) 55%, var(--white-glow) 65%, var(--white-glow) 100%);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textShimmer 8s ease-in-out infinite;
+    }
+
+    .section-title .dim {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.25) 40%, rgba(198, 165, 255, 0.5) 50%, rgba(255, 255, 255, 0.25) 65%, rgba(255, 255, 255, 0.25) 100%);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textShimmer 8s ease-in-out 2s infinite;
+    }
+
+    /* ─── HOLOGRAPHIC GRID HORIZON ─── */
+    .holo-grid-horizon {
+      position: fixed;
+      bottom: 36px;
+      left: 0;
+      right: 0;
+      height: 200px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.08;
+      background:
+        linear-gradient(0deg, rgba(198, 165, 255, 0.5) 0%, transparent 100%),
+        repeating-linear-gradient(90deg, rgba(198, 165, 255, 0.3) 0px, rgba(198, 165, 255, 0.3) 1px, transparent 1px, transparent 80px),
+        repeating-linear-gradient(0deg, rgba(198, 165, 255, 0.2) 0px, rgba(198, 165, 255, 0.2) 1px, transparent 1px, transparent 40px);
+      mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.3) 100%);
+      animation: gridPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes gridPulse {
+
+      0%,
+      100% {
+        opacity: 0.08;
+      }
+
+      50% {
+        opacity: 0.14;
+      }
+    }
+    /* Nebula background glow */
+    .intro-glow-core {
+      position: absolute;
+      width: 550px;
+      height: 550px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(123, 46, 255, 0.28) 0%, rgba(198, 165, 255, 0.1) 45%, transparent 70%);
+      filter: blur(50px);
+      opacity: 0;
+      z-index: 0;
+      animation: introOrbIn 1.6s ease 0.2s forwards;
+      pointer-events: none;
+    }
+
+    /* Crescent Ring - thin neon arc, bright at 120deg position, rotating */
+    .intro-orb {
+      position: absolute;
+      width: 350px;
+      height: 350px;
+      border-radius: 50%;
+      opacity: 0;
+      z-index: 1;
+      animation: introOrbIn 1.2s ease 0.4s forwards;
+    }
+    
+    .intro-orb::before {
+      content: '';
+      position: absolute;
+      inset: -1.5px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 190deg,
+        transparent 0deg,
+        rgba(123, 46, 255, 0.25) 35deg,
+        rgba(157, 92, 255, 0.7) 75deg,
+        rgba(198, 165, 255, 0.95) 105deg,
+        rgba(236, 220, 255, 1) 120deg,
+        rgba(198, 165, 255, 0.7) 140deg,
+        rgba(123, 46, 255, 0.3) 175deg,
+        transparent 210deg,
+        transparent 360deg
+      );
+      animation: introOrbSpin 18s linear infinite;
+    }
+
+    .intro-orb::after {
+      content: '';
+      position: absolute;
+      inset: 2px; /* creates thin 2px arc */
+      border-radius: 50%;
+      background: #050505;
+      z-index: 1;
+    }
+
+    /* Second smaller counter-rotating crescent ring inside */
+    .intro-orb-inner {
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      border-radius: 50%;
+      opacity: 0;
+      z-index: 1;
+      animation: introOrbIn 1s ease 0.8s forwards;
+    }
+
+    .intro-orb-inner::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 40deg,
+        transparent 0deg,
+        rgba(157, 92, 255, 0.5) 45deg,
+        rgba(198, 165, 255, 0.8) 70deg,
+        transparent 100deg,
+        transparent 360deg
+      );
+      animation: introOrbSpinRev 12s linear infinite;
+    }
+
+    .intro-orb-inner::after {
+      content: '';
+      position: absolute;
+      inset: 2px; /* thin 2px arc */
+      border-radius: 50%;
+      background: #050505;
+      z-index: 1;
+    }
+
+    /* Horizontal neon lavender scan line sweeping top to bottom */
+    .intro-scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      top: 0;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(123, 46, 255, 0.2) 10%,
+        rgba(198, 165, 255, 0.85) 30%,
+        #ecdcff 50%,
+        rgba(198, 165, 255, 0.85) 70%,
+        rgba(123, 46, 255, 0.2) 90%,
+        transparent 100%
+      );
+      box-shadow: 
+        0 0 10px #ecdcff, 
+        0 0 25px rgba(198, 165, 255, 0.9), 
+        0 0 50px rgba(123, 46, 255, 0.6);
+      opacity: 0;
+      z-index: 10;
+      animation: introScanSweep 6s linear infinite;
+    }
+
+    @keyframes introScanSweep {
+      0% {
+        transform: translateY(-5vh);
+        opacity: 0;
+      }
+      5% {
+        opacity: 0.85;
+      }
+      95% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(105vh);
+        opacity: 0;
+      }
+    }
+
+    @keyframes introOrbIn {
+      from { opacity: 0; transform: scale(.82); }
+      to   { opacity: 1; transform: scale(1);  }
+    }
+    @keyframes introOrbSpin    { to { transform: rotate(360deg);  } }
+    @keyframes introOrbSpinRev { to { transform: rotate(-360deg); } }
+  </style>
+</head>
+
+<body>
+
+  <!-- Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- ═══ NEW PREMIUM LAYERS ═══ -->
+
+  <!-- Plasma Orbs -->
+  <div class="plasma-orbs-layer">
+    <div class="p-orb po1"></div>
+    <div class="p-orb po2"></div>
+    <div class="p-orb po3"></div>
+    <div class="p-orb po4"></div>
+    <div class="p-orb po5"></div>
+    <div class="p-orb po6"></div>
+  </div>
+
+  <!-- Aurora -->
+  <div class="aurora-layer"></div>
+
+  <!-- Neon Vein Lines Canvas -->
+  <canvas id="vein-canvas"></canvas>
+
+  <!-- Micro Orbs Canvas -->
+  <canvas id="micro-canvas"></canvas>
+
+  <!-- Holographic Scanner -->
+  <div class="holo-scan-wrap">
+    <div class="holo-scan-line" id="holo-scan-line"></div>
+    <div class="holo-scan-glow" id="holo-scan-glow"></div>
+    <div class="holo-scan-afterburn" id="holo-scan-afterburn"></div>
+  </div>
+
+  <!-- Holographic Grid Horizon -->
+  <div class="holo-grid-horizon"></div>
+
+  <!-- Background canvas -->
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="rain-canvas"
+    style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.18;"></canvas>
+  <canvas id="trail-canvas"
+    style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;"></canvas>
+
+  <!-- Intro Sequence -->
+  <div id="intro">
+    <div class="intro-grid"></div>
+    <div class="film-grain"></div>
+    <div class="tactical-bracket tl"></div>
+    <div class="tactical-bracket tr"></div>
+    <div class="tactical-bracket bl"></div>
+    <div class="tactical-bracket br"></div>
+    <div class="intro-scan-line"></div>
+    
+    <div class="intro-status">// AUTHORIZATION VERIFIED — CLEARANCE LEVEL 5</div>
+    
+    <div class="intro-logo-container">
+      <div class="intro-glow-core"></div>
+      <div class="intro-orb"></div>
+      <div class="intro-orb-inner"></div>
+      <div class="intro-logo">VANTA</div>
+    </div>
+    
+    <div class="intro-sub">GLOBAL CYBER INTELLIGENCE NETWORK</div>
+    
+    <div class="intro-loading-container">
+      <div class="intro-loader">
+        <div class="intro-loader-fill"></div>
+      </div>
+      <div class="intro-loading-text" id="loading-text">INITIALIZING VANTA CORE...</div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="main-content">
+
+    <nav>
+      <div class="nav-logo">V<span>◆</span>ANTA</div>
+      <ul class="nav-links">
+        <li><a href="#hero">Overview</a></li>
+        <li><a href="#threat-network">Threat Map</a></li>
+        <li><a href="#ai-analyst">Intelligence</a></li>
+        <li><a href="#threat-actors">Actors</a></li>
+        <li><a href="#prediction">Analytics</a></li>
+        <li><a href="live-ops.html">Live Ops</a></li>
+<li><a href="cve-database.html">CVE Database</a></li>
+<a href="mitre-navigator.html" class="btn-ghost">ATT&CK NAVIGATOR <span class="arrow">→</span></a>
+      </ul>
+      <button class="nav-cta">SECURE ACCESS ⊠</button>
+    </nav>
+
+    <!-- HERO -->
+    <section id="hero">
+      <div class="hero-canvas-wrapper"><canvas id="hero-canvas"></canvas></div>
+      <div class="hero-content">
+        <div class="hero-left">
+          <div class="hero-tag">// LIVE INTELLIGENCE FEED</div>
+          <h1 class="hero-title">
+            MONITORING<br>GLOBAL THREAT<br>
+            <span class="highlight">ACTIVITY</span>
+          </h1>
+          <p class="hero-desc">VANTA monitors, detects and analyzes cyber threats in real-time across the digital world.
+            Every connection is intelligence.</p>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <div class="stat-num">18,392<span class="stat-change">+12.4%</span></div>
+              <div class="stat-label">Total Threats</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">2,482</div>
+              <div class="stat-label">Active Attacks</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">47</div>
+              <div class="stat-label">Risk Countries</div>
+            </div>
+          </div>
+          <div class="threat-level">
+            <div class="threat-label">THREAT LEVEL <span class="level">● HIGH</span></div>
+            <div class="threat-bar-track">
+              <div class="threat-bar-fill"></div>
+            </div>
+          </div>
+          <div class="hero-cta">
+            <a href="live-ops.html" class="btn-primary">EXPLORE DASHBOARD →</a>
+            <a href="cve-database.html" class="btn-ghost">CVE DATABASE <span class="arrow">→</span></a>
+            <li><a href="mitre-navigator.html">ATT&CK</a></li>
+            <li><a href="mitre-navigator.html">ATT&CK</a></li>
+<li><a href="dark-web-monitor.html">Dark Web</a></li>
+          </div>
+        </div>
+      </div>
+      <div class="intel-popup" id="intel-popup">
+        <div class="intel-popup-title">⊠ INTRUSION DETECTED</div>
+        <div class="intel-popup-row"><span class="intel-popup-key">Location</span><span class="intel-popup-val"
+            id="popup-loc">Eastern Europe</span></div>
+        <div class="intel-popup-row"><span class="intel-popup-key">Threat Type</span><span class="intel-popup-val"
+            id="popup-type">Ransomware</span></div>
+        <div class="intel-popup-row"><span class="intel-popup-key">Severity</span><span class="intel-popup-val danger"
+            id="popup-sev">CRITICAL</span></div>
+        <div class="intel-popup-row"><span class="intel-popup-key">Confidence</span><span class="intel-popup-val"
+            id="popup-conf">94%</span></div>
+      </div>
+      <div class="live-feed">
+        <div class="live-badge">
+          <div class="live-dot"></div>LIVE FEED
+        </div>
+        <div class="feed-track" id="feed-track"></div>
+      </div>
+      <div class="scroll-hint">
+        <div class="scroll-line"></div><span>SCROLL</span>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+<!-- ═══ OPERATIONS HUB ═══ -->
+<section id="ops-hub" style="background:linear-gradient(180deg,transparent,rgba(123,46,255,.04),transparent)">
+  <div class="section-header">
+    <div class="section-num">// 09 — VANTA OPERATIONS</div>
+    <h2 class="section-title">Select Your<br><span class="dim">Mission</span></h2>
+    <p class="section-lead">Each module is a live intelligence system. Choose your operation and enter the network.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;max-width:1200px;width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)">
+
+    <!-- LIVE OPS -->
+    <div class="op-card" onclick="location.href='live-ops.html'">
+      <div class="op-card-scan"></div>
+      <div class="op-num">OPS-01</div>
+      <canvas class="op-canvas" id="opc1" width="260" height="120"></canvas>
+      <div class="op-class">● CLASSIFIED — REAL-TIME</div>
+      <div class="op-name">Live Operations Dashboard</div>
+      <div class="op-desc">Scrollable 8-section SOC dashboard. Attack map, kill chain pipeline, radar sweep, analyst roster, live event stream and network topology — all live.</div>
+      <div class="op-tags"><span class="op-tag">LIVE DATA</span><span class="op-tag">8 SECTIONS</span><span class="op-tag">GRAVITY CORE</span></div>
+      <div class="op-btn">LAUNCH MISSION →</div>
+    </div>
+
+    <!-- CVE DATABASE -->
+    <div class="op-card" onclick="location.href='cve-database.html'">
+      <div class="op-card-scan"></div>
+      <div class="op-num">OPS-02</div>
+      <canvas class="op-canvas" id="opc2" width="260" height="120"></canvas>
+      <div class="op-class">● CLASSIFIED — INTEL FEED</div>
+      <div class="op-name">CVE Vulnerability Database</div>
+      <div class="op-desc">Searchable threat leaderboard with game-scorer digit-roll reveals, CVSS radar, severity heatmap, patch timeline and live database sync ticker.</div>
+      <div class="op-tags"><span class="op-tag">13 CVEs</span><span class="op-tag">CVSS RADAR</span><span class="op-tag">SEARCHABLE</span></div>
+      <div class="op-btn">LAUNCH MISSION →</div>
+    </div>
+
+    <!-- MITRE -->
+    <div class="op-card" onclick="location.href='mitre-navigator.html'">
+      <div class="op-card-scan"></div>
+      <div class="op-num">OPS-03</div>
+      <canvas class="op-canvas" id="opc3" width="260" height="120"></canvas>
+      <div class="op-class">● CLASSIFICATION OMEGA</div>
+      <div class="op-name">MITRE ATT&amp;CK Navigator</div>
+      <div class="op-desc">Interactive heatmap of 84 techniques across 14 tactics. Toggle 5 threat groups, neural-decode reveals, classified technique dossiers on click.</div>
+      <div class="op-tags"><span class="op-tag">84 TECHNIQUES</span><span class="op-tag">5 GROUPS</span><span class="op-tag">HEATMAP</span></div>
+      <div class="op-btn">LAUNCH MISSION →</div>
+    </div>
+
+    <!-- COMING SOON cards -->
+    <div class="op-card op-locked">
+      <div class="op-num">OPS-04</div>
+      <div class="op-lock-icon">⊠</div>
+      <div class="op-class" style="color:rgba(255,59,107,.6)">● ACCESS DENIED</div>
+      <div class="op-card" onclick="location.href='dark-web-monitor.html'">
+  <div class="op-card-scan"></div>
+  <div class="op-num">OPS-04</div>
+  <div class="op-class">● CLASSIFIED — INTERCEPT ACTIVE</div>
+  <div class="op-name">Dark Web Monitor</div>
+  <div class="op-desc">Signal intercept console — tune 847 dark web channels. Leaked data feeds, marketplace listings, threat actor chatter, breach timeline.</div>
+  <div class="op-tags"><span class="op-tag">SIGNAL INTERCEPT</span><span class="op-tag">23 MARKETS</span><span class="op-tag">LIVE CHATTER</span></div>
+  <div class="op-btn">LAUNCH MISSION →</div>
+</div>
+      <div class="op-desc" style="color:rgba(255,255,255,.18)">Signal intercept console — tune dark web frequencies. Leaked data feeds, marketplace listings, threat actor chatter.</div>
+      <div class="op-tags"><span class="op-tag" style="opacity:.35">SIGNAL INTERCEPT</span><span class="op-tag" style="opacity:.35">DARK WEB</span></div>
+      <div class="op-btn" style="color:rgba(255,59,107,.5);border-color:rgba(255,59,107,.2)">CLEARANCE REQUIRED</div>
+    </div>
+
+    <div class="op-card op-locked">
+      <div class="op-num">OPS-05</div>
+      <div class="op-lock-icon">⊠</div>
+      <div class="op-class" style="color:rgba(255,59,107,.6)">● ACCESS DENIED</div>
+      <div class="op-name" style="color:rgba(255,255,255,.3)">Malware Analysis Lab</div>
+      <div class="op-desc" style="color:rgba(255,255,255,.18)">Sandbox detonation chamber. Load a sample, trigger detonation, watch process tree and network map assemble live.</div>
+      <div class="op-tags"><span class="op-tag" style="opacity:.35">SANDBOX</span><span class="op-tag" style="opacity:.35">DETONATION</span></div>
+      <div class="op-btn" style="color:rgba(255,59,107,.5);border-color:rgba(255,59,107,.2)">CLEARANCE REQUIRED</div>
+    </div>
+
+    <div class="op-card op-locked">
+      <div class="op-num">OPS-06</div>
+      <div class="op-lock-icon">⊠</div>
+      <div class="op-class" style="color:rgba(255,59,107,.6)">● ACCESS DENIED</div>
+      <div class="op-name" style="color:rgba(255,255,255,.3)">Threat Hunt Console</div>
+      <div class="op-desc" style="color:rgba(255,255,255,.18)">Playable operator terminal. Mission drops, type hunt commands, follow the clue chain, score a mission result.</div>
+      <div class="op-tags"><span class="op-tag" style="opacity:.35">TERMINAL</span><span class="op-tag" style="opacity:.35">PLAYABLE</span></div>
+      <div class="op-btn" style="color:rgba(255,59,107,.5);border-color:rgba(255,59,107,.2)">CLEARANCE REQUIRED</div>
+    </div>
+
+  </div>
+</section>
+
+<style>
+.op-card{background:var(--deep);padding:28px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden;transition:background .3s;cursor:none}
+.op-card:not(.op-locked){cursor:none}
+.op-card:not(.op-locked):hover{background:rgba(123,46,255,.07)}
+.op-card-scan{position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--purple-light),transparent);opacity:0;transform:translateY(-1px)}
+.op-card:not(.op-locked):hover .op-card-scan{opacity:1;transform:translateY(160px);transition:transform .9s ease}
+.op-num{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.3em;color:rgba(255,255,255,.18)}
+.op-canvas{width:100%;height:120px;display:block;border:1px solid rgba(255,255,255,.05);background:rgba(5,5,5,.5);margin:4px 0}
+.op-class{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--success)}
+.op-name{font-size:17px;font-weight:700;color:var(--white-glow);letter-spacing:.01em}
+.op-desc{font-size:12px;line-height:1.7;color:rgba(255,255,255,.35);font-weight:300}
+.op-tags{display:flex;gap:6px;flex-wrap:wrap}
+.op-tag{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.1em;color:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.07);padding:3px 8px}
+.op-btn{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;color:var(--purple-light);border:1px solid rgba(198,165,255,.2);padding:10px 16px;text-align:center;transition:all .3s;margin-top:4px}
+.op-card:not(.op-locked):hover .op-btn{background:rgba(123,46,255,.18);border-color:rgba(198,165,255,.5);box-shadow:0 0 20px rgba(123,46,255,.3)}
+.op-locked{opacity:.85;cursor:default}
+.op-lock-icon{font-size:32px;color:rgba(255,59,107,.25);text-align:center;padding:20px 0 8px}
+</style>
+
+<script>
+/* ─── OPS CARD MINI PREVIEWS ─────────────────────────────────────────────── */
+// Card 1 — Live Ops: scrolling waveform + blips
+(function(){
+  const c=document.getElementById('opc1'),x=c.getContext('2d');
+  const buf=new Array(260).fill(.5);let t=0;
+  (function loop(){
+    t++;c.width=c.offsetWidth||260;c.height=120;
+    x.clearRect(0,0,c.width,c.height);
+    buf.push(.5+Math.sin(t*.04)*.15+(Math.random()-.5)*.08);buf.shift();
+    x.beginPath();
+    buf.forEach((v,i)=>{const px=i,py=20+(1-v)*80;i===0?x.moveTo(px,py):x.lineTo(px,py)});
+    x.strokeStyle='rgba(198,165,255,.7)';x.lineWidth=1;x.stroke();
+    // grid
+    x.strokeStyle='rgba(123,46,255,.08)';x.lineWidth=.5;
+    for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,i*24);x.lineTo(c.width,i*24);x.stroke()}
+    // blip dots
+    for(let i=0;i<6;i++){
+      const bx=(t*1.2+i*44)%c.width,by=30+Math.sin(t*.07+i*1.2)*40;
+      x.beginPath();x.arc(bx,by,2,0,Math.PI*2);
+      x.fillStyle=i%3===0?'rgba(255,59,107,.8)':'rgba(255,159,69,.6)';x.fill();
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+// Card 2 — CVE: hex cells with pulsing colors
+(function(){
+  const c=document.getElementById('opc2'),x=c.getContext('2d');
+  const cols2=['#ff3b6b','#ff9f45','#9d5cff','#00e5b8'];
+  let phase=0;
+  (function loop(){
+    phase+=.018;c.width=c.offsetWidth||260;c.height=120;
+    x.clearRect(0,0,c.width,c.height);
+    const R=14,cols=8,rows=3;
+    for(let r=0;r<rows;r++)for(let col2=0;col2<cols;col2++){
+      const cx=col2*28+14+(r%2)*14,cy=r*34+20;
+      const lv=Math.sin(phase+col2*.7+r*1.2)*.5+.5;
+      const ci=Math.floor(lv*3.99);
+      const col=cols2[ci];
+      x.beginPath();
+      for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);i===0?x.moveTo(cx+R*Math.cos(a),cy+R*Math.sin(a)):x.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a))}
+      x.closePath();
+      x.fillStyle=col.replace(')',`,${lv*.3})`).replace('#','rgba(').replace(/[a-f0-9]{2}/gi,h=>parseInt(h,16)+',').slice(0,-1)+`${lv*.3})`;
+      x.fillStyle=`rgba(${parseInt(col.slice(1,3),16)},${parseInt(col.slice(3,5),16)},${parseInt(col.slice(5,7),16)},${.1+lv*.25})`;
+      x.fill();
+      x.strokeStyle=`rgba(${parseInt(col.slice(1,3),16)},${parseInt(col.slice(3,5),16)},${parseInt(col.slice(5,7),16)},${.4+lv*.4})`;
+      x.lineWidth=.7;x.stroke();
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+// Card 3 — MITRE: mini heatmap grid
+(function(){
+  const c=document.getElementById('opc3'),x=c.getContext('2d');
+  const heat=[
+    [0,1,0,2,1,0,1,3,0,1,0,2,1,0],
+    [1,2,3,1,0,2,1,0,3,2,1,0,2,1],
+    [2,1,0,3,2,1,4,1,0,2,3,1,0,2],
+    [0,3,1,0,2,1,0,2,1,3,0,1,2,0],
+  ];
+  const hc=['rgba(255,255,255,.04)','rgba(123,46,255,.25)','rgba(168,85,247,.42)','rgba(192,132,252,.6)','rgba(236,220,255,.75)'];
+  let t=0;
+  (function loop(){
+    t++;c.width=c.offsetWidth||260;c.height=120;
+    x.clearRect(0,0,c.width,c.height);
+    const cw=c.width/14,rh=c.height/4;
+    heat.forEach((row,r)=>row.forEach((h,col)=>{
+      const pulse=h>2?Math.sin(t*.06+col*.4+r*.8)*.15:0;
+      x.fillStyle=hc[Math.min(h,4)];
+      x.fillRect(col*cw+1,r*rh+1,cw-2,rh-2);
+      if(h>0){x.strokeStyle=hc[h];x.lineWidth=.5;x.strokeRect(col*cw+1,r*rh+1,cw-2,rh-2)}
+    }));
+    // column headers
+    for(let i=0;i<14;i++){x.fillStyle='rgba(168,85,247,.4)';x.fillRect(i*c.width/14,0,c.width/14-1,2)}
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>
+    <div class="section-divider"></div>
+
+    <!-- MISSION -->
+    <section id="mission">
+      <div class="section-header">
+        <div class="section-num">// 02 — MISSION OVERVIEW</div>
+        <h2 class="section-title">Intelligence<br><span class="dim">Infrastructure</span></h2>
+        <p class="section-lead">Modern threats evolve faster than traditional defense. VANTA provides unified threat
+          visibility, real-time intelligence, and AI-assisted analysis.</p>
+      </div>
+      <div class="mission-grid">
+        <div class="mission-card">
+          <div class="card-icon">◈</div>
+          <div class="card-title">Global Threat Visibility</div>
+          <div class="card-desc">Continuous monitoring across 190+ countries with live attack surface intelligence and
+            geospatial threat mapping.</div>
+        </div>
+        <div class="mission-card">
+          <div class="card-icon">⟳</div>
+          <div class="card-title">Real-Time Intelligence</div>
+          <div class="card-desc">Sub-second processing of millions of signals per hour. Threat correlation at machine
+            speed across all vectors.</div>
+        </div>
+        <div class="mission-card">
+          <div class="card-icon">◎</div>
+          <div class="card-title">AI-Assisted Analysis</div>
+          <div class="card-desc">Autonomous threat classification, behavioral pattern recognition, and adversary
+            attribution powered by neural intelligence.</div>
+        </div>
+        <div class="mission-card">
+          <div class="card-icon">△</div>
+          <div class="card-title">Predictive Risk Detection</div>
+          <div class="card-desc">Forecast emerging threats before they materialize. Quantum probability modeling for
+            early warning intelligence.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- THREAT NETWORK -->
+    <section id="threat-network">
+      <div class="network-content">
+        <div class="network-left">
+          <div class="section-header" style="text-align:left;align-items:flex-start;">
+            <div class="section-num">// 03 — GLOBAL THREAT NETWORK</div>
+            <h2 class="section-title" style="text-align:left;">Worldwide<br><span class="dim">Threat Activity</span>
+            </h2>
+            <p class="section-lead" style="text-align:left;">VANTA maps cyber activity across continents, revealing
+              attack patterns, threat clusters, and emerging hotspots in real time.</p>
+          </div>
+          <div class="threat-list">
+            <div class="threat-row">
+              <div class="threat-indicator high"></div>
+              <div class="threat-name">Ransomware Deployment</div>
+              <div class="threat-region">Eastern Europe</div>
+              <div class="threat-score">9.8</div>
+            </div>
+            <div class="threat-row">
+              <div class="threat-indicator high"></div>
+              <div class="threat-name">Credential Harvesting</div>
+              <div class="threat-region">Southeast Asia</div>
+              <div class="threat-score">8.9</div>
+            </div>
+            <div class="threat-row">
+              <div class="threat-indicator med"></div>
+              <div class="threat-name">DDoS Campaign</div>
+              <div class="threat-region">North America</div>
+              <div class="threat-score">7.2</div>
+            </div>
+            <div class="threat-row">
+              <div class="threat-indicator med"></div>
+              <div class="threat-name">Supply Chain Attack</div>
+              <div class="threat-region">Western Europe</div>
+              <div class="threat-score">8.1</div>
+            </div>
+            <div class="threat-row">
+              <div class="threat-indicator low"></div>
+              <div class="threat-name">Phishing Campaign</div>
+              <div class="threat-region">Middle East</div>
+              <div class="threat-score">5.4</div>
+            </div>
+          </div>
+        </div>
+        <div class="globe-container"><canvas id="globe-canvas"></canvas></div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ATTACK LIFECYCLE -->
+    <section id="attack-lifecycle">
+      <div class="section-header">
+        <div class="section-num">// 04 — ATTACK LIFECYCLE</div>
+        <h2 class="section-title">Kill Chain<br><span class="dim">Visualization</span></h2>
+        <p class="section-lead">Every cyber operation follows a sequence of actions. VANTA maps the complete attack
+          lifecycle with real-time stage detection.</p>
+      </div>
+      <div class="lifecycle-chain">
+        <div class="lifecycle-item">
+          <div class="lifecycle-num">01</div>
+          <div class="lifecycle-content">
+            <div class="lifecycle-stage">Phase Alpha</div>
+            <div class="lifecycle-title">Reconnaissance</div>
+            <div class="lifecycle-desc">Passive and active intelligence gathering against target infrastructure. OSINT
+              collection, network scanning, vulnerability enumeration.</div>
+          </div>
+          <div class="lifecycle-badge">
+            <div class="risk-badge medium">Medium</div>
+          </div>
+        </div>
+        <div class="lifecycle-item">
+          <div class="lifecycle-num">02</div>
+          <div class="lifecycle-content">
+            <div class="lifecycle-stage">Phase Beta</div>
+            <div class="lifecycle-title">Initial Access</div>
+            <div class="lifecycle-desc">Exploitation of identified vulnerabilities. Phishing delivery, credential
+              stuffing, zero-day deployment, or supply chain compromise.</div>
+          </div>
+          <div class="lifecycle-badge">
+            <div class="risk-badge high">High</div>
+          </div>
+        </div>
+        <div class="lifecycle-item">
+          <div class="lifecycle-num">03</div>
+          <div class="lifecycle-content">
+            <div class="lifecycle-stage">Phase Gamma</div>
+            <div class="lifecycle-title">Persistence & Escalation</div>
+            <div class="lifecycle-desc">Establishing footholds via backdoors, scheduled tasks, and registry
+              modifications. Privilege escalation through token manipulation.</div>
+          </div>
+          <div class="lifecycle-badge">
+            <div class="risk-badge critical">Critical</div>
+          </div>
+        </div>
+        <div class="lifecycle-item">
+          <div class="lifecycle-num">04</div>
+          <div class="lifecycle-content">
+            <div class="lifecycle-stage">Phase Delta</div>
+            <div class="lifecycle-title">Lateral Movement</div>
+            <div class="lifecycle-desc">Pass-the-hash, Kerberoasting, and living-off-the-land techniques to traverse
+              network boundaries and expand threat footprint.</div>
+          </div>
+          <div class="lifecycle-badge">
+            <div class="risk-badge critical">Critical</div>
+          </div>
+        </div>
+        <div class="lifecycle-item">
+          <div class="lifecycle-num">05</div>
+          <div class="lifecycle-content">
+            <div class="lifecycle-stage">Phase Omega</div>
+            <div class="lifecycle-title">Impact</div>
+            <div class="lifecycle-desc">Data exfiltration, ransomware deployment, system destruction, or long-term
+              intelligence collection. Mission objective achieved.</div>
+          </div>
+          <div class="lifecycle-badge">
+            <div class="risk-badge critical">Critical</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- AI ANALYST -->
+    <section id="ai-analyst">
+      <div class="section-header">
+        <div class="section-num">// 05 — AI INTELLIGENCE</div>
+        <h2 class="section-title">VANTA<br><span class="dim">AI Analyst</span></h2>
+        <p class="section-lead">An autonomous intelligence engine that accelerates threat analysis, prioritizes critical
+          events, and generates concise intelligence reports.</p>
+      </div>
+      <div class="ai-terminal">
+        <div class="ai-header">
+          <div class="ai-title">VANTA INTELLIGENCE TERMINAL v4.2</div>
+          <div class="ai-status">
+            <div class="live-dot" style="background:var(--success)"></div>AI ONLINE — PROCESSING
+          </div>
+        </div>
+        <div class="ai-body" id="ai-body"></div>
+        <div class="ai-input-row">
+          <span class="ai-role operator">OPERATOR_</span>
+          <input class="ai-input" id="ai-input" type="text" placeholder="Enter intelligence query...">
+          <button class="ai-send" id="ai-send">ANALYZE</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- THREAT ACTORS -->
+    <section id="threat-actors">
+      <div class="section-header">
+        <div class="section-num">// 06 — ADVERSARY PROFILES</div>
+        <h2 class="section-title">Threat Actor<br><span class="dim">Database</span></h2>
+        <p class="section-lead">VANTA maintains classified profiles of known threat groups, documenting tactics,
+          objectives, and operational infrastructure.</p>
+      </div>
+      <div class="actors-grid">
+        <div class="actor-card">
+          <div class="actor-scan"></div>
+          <div class="actor-avatar">⊛</div>
+          <div class="actor-header">
+            <div class="actor-name">PHANTOM NEXUS</div>
+            <div class="actor-origin">ORIGIN: UNKNOWN // APT-44</div>
+          </div>
+          <div class="actor-threat">
+            <div class="threat-badge critical">Critical Threat</div>
+          </div>
+          <div class="actor-tags">
+            <div class="actor-tag">Critical Infrastructure</div>
+            <div class="actor-tag">Zero-Day</div>
+            <div class="actor-tag">Finance</div>
+          </div>
+        </div>
+        <div class="actor-card">
+          <div class="actor-scan"></div>
+          <div class="actor-avatar">◈</div>
+          <div class="actor-header">
+            <div class="actor-name">VOID SERPENT</div>
+            <div class="actor-origin">ORIGIN: EAST ASIA // APT-29</div>
+          </div>
+          <div class="actor-threat">
+            <div class="threat-badge high">High Threat</div>
+          </div>
+          <div class="actor-tags">
+            <div class="actor-tag">Government</div>
+            <div class="actor-tag">Espionage</div>
+            <div class="actor-tag">Supply Chain</div>
+          </div>
+        </div>
+        <div class="actor-card">
+          <div class="actor-scan"></div>
+          <div class="actor-avatar">△</div>
+          <div class="actor-header">
+            <div class="actor-name">IRON ECLIPSE</div>
+            <div class="actor-origin">ORIGIN: E. EUROPE // APT-31</div>
+          </div>
+          <div class="actor-threat">
+            <div class="threat-badge high">High Threat</div>
+          </div>
+          <div class="actor-tags">
+            <div class="actor-tag">Energy Sector</div>
+            <div class="actor-tag">Ransomware</div>
+            <div class="actor-tag">ICS/SCADA</div>
+          </div>
+        </div>
+        <div class="actor-card">
+          <div class="actor-scan"></div>
+          <div class="actor-avatar">◉</div>
+          <div class="actor-header">
+            <div class="actor-name">CRIMSON TIDE</div>
+            <div class="actor-origin">ORIGIN: MIDDLE EAST // APT-12</div>
+          </div>
+          <div class="actor-threat">
+            <div class="threat-badge elevated">Elevated</div>
+          </div>
+          <div class="actor-tags">
+            <div class="actor-tag">Telecom</div>
+            <div class="actor-tag">Wipers</div>
+            <div class="actor-tag">Hacktivism</div>
+          </div>
+        </div>
+        <div class="actor-card">
+          <div class="actor-scan"></div>
+          <div class="actor-avatar">☿</div>
+          <div class="actor-header">
+            <div class="actor-name">SILVER WRAITH</div>
+            <div class="actor-origin">ORIGIN: UNKNOWN // APT-57</div>
+          </div>
+          <div class="actor-threat">
+            <div class="threat-badge critical">Critical Threat</div>
+          </div>
+          <div class="actor-tags">
+            <div class="actor-tag">Defense</div>
+            <div class="actor-tag">AI/ML Systems</div>
+            <div class="actor-tag">Cloud</div>
+          </div>
+        </div>
+        <div class="actor-card">
+          <div class="actor-scan"></div>
+          <div class="actor-avatar">⊕</div>
+          <div class="actor-header">
+            <div class="actor-name">DARK LATTICE</div>
+            <div class="actor-origin">ORIGIN: S. AMERICA // APT-21</div>
+          </div>
+          <div class="actor-threat">
+            <div class="threat-badge elevated">Elevated</div>
+          </div>
+          <div class="actor-tags">
+            <div class="actor-tag">Financial</div>
+            <div class="actor-tag">Phishing</div>
+            <div class="actor-tag">Credential</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- PREDICTION -->
+    <section id="prediction">
+      <div class="prediction-layout">
+        <div class="prediction-left">
+          <div>
+            <div class="section-num" style="margin-bottom:16px;">// 07 — THREAT FORECASTING</div>
+            <h2 class="section-title" style="text-align:left;margin-bottom:20px;">Prediction<br><span
+                class="dim">Engine</span></h2>
+            <p class="section-lead" style="text-align:left;">Beyond detection lies prediction. VANTA analyzes historical
+              attack behavior and intelligence trends to identify future threats before they materialize.</p>
+          </div>
+          <div class="forecast-items">
+            <div class="forecast-item">
+              <div class="forecast-header">
+                <div class="forecast-name">Ransomware-as-a-Service Growth</div>
+                <div class="forecast-pct">87%</div>
+              </div>
+              <div class="forecast-bar">
+                <div class="forecast-fill" style="width:87%"></div>
+              </div>
+            </div>
+            <div class="forecast-item">
+              <div class="forecast-header">
+                <div class="forecast-name">AI-Assisted Phishing Campaigns</div>
+                <div class="forecast-pct">92%</div>
+              </div>
+              <div class="forecast-bar">
+                <div class="forecast-fill" style="width:92%"></div>
+              </div>
+            </div>
+            <div class="forecast-item">
+              <div class="forecast-header">
+                <div class="forecast-name">Critical Infrastructure Targeting</div>
+                <div class="forecast-pct">74%</div>
+              </div>
+              <div class="forecast-bar">
+                <div class="forecast-fill" style="width:74%"></div>
+              </div>
+            </div>
+            <div class="forecast-item">
+              <div class="forecast-header">
+                <div class="forecast-name">Supply Chain Compromise Vectors</div>
+                <div class="forecast-pct">68%</div>
+              </div>
+              <div class="forecast-bar">
+                <div class="forecast-fill" style="width:68%"></div>
+              </div>
+            </div>
+            <div class="forecast-item">
+              <div class="forecast-header">
+                <div class="forecast-name">Zero-Day Exploit Deployment</div>
+                <div class="forecast-pct">56%</div>
+              </div>
+              <div class="forecast-bar">
+                <div class="forecast-fill" style="width:56%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <canvas id="prediction-canvas"></canvas>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ARCHITECTURE -->
+    <section id="architecture">
+      <div class="section-header">
+        <div class="section-num">// 08 — SYSTEM ARCHITECTURE</div>
+        <h2 class="section-title">Intelligence<br><span class="dim">Infrastructure</span></h2>
+        <p class="section-lead">Modular architecture integrating multiple intelligence sources into a unified analytical
+          framework.</p>
+      </div>
+      <div class="arch-diagram"><canvas id="arch-canvas"></canvas></div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- FINAL -->
+    <section id="final">
+      <div class="final-content">
+        <div class="section-num">// VANTA — CLASSIFIED PROGRAM</div>
+        <h2 class="final-title"><span class="dim">THE FUTURE OF</span><br><span class="glow">CYBER INTELLIGENCE</span>
+        </h2>
+        <p class="section-lead">As threats become more sophisticated, intelligence becomes the first line of defense.
+          VANTA represents a vision of proactive cybersecurity.</p>
+        <div class="final-tagline">Observe · Analyze · Predict · Defend</div>
+        <div class="final-actions">
+          <button class="btn-primary">ACCESS PLATFORM →</button>
+          <button class="btn-ghost">INTELLIGENCE BRIEF <span class="arrow">→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <div class="status-item"><span class="online">●</span> SYSTEM ONLINE</div>
+      <div class="status-item"><span class="warn">▲</span> 47 HIGH-PRIORITY EVENTS</div>
+      <div class="status-item">AI PROCESSING: <span style="color:var(--success)">ACTIVE</span></div>
+      <div class="status-item">OPERATORS ONLINE: 312</div>
+      <div class="status-time" id="sys-time">UTC 00:00:00</div>
+    </div>
+
+  </div>
+
+  <script>
+    // ─── CURSOR ───────────────────────────────────────────────────────────────────
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = -100, my = -100, rx = -100, ry = -100;
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    });
+    function animRing() {
+      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      requestAnimationFrame(animRing);
+    }
+    animRing();
+    document.querySelectorAll('button, a, input').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '18px'; cursor.style.height = '18px';
+        cursor.style.background = 'rgba(198,165,255,0.8)';
+        ring.style.width = '50px'; ring.style.height = '50px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '10px'; cursor.style.height = '10px';
+        cursor.style.background = 'var(--purple-light)';
+        ring.style.width = '36px'; ring.style.height = '36px';
+      });
+    });
+
+    // ─── CLOCK ────────────────────────────────────────────────────────────────────
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getUTCHours()).padStart(2, '0');
+      const m = String(now.getUTCMinutes()).padStart(2, '0');
+      const s = String(now.getUTCSeconds()).padStart(2, '0');
+      document.getElementById('sys-time').textContent = `UTC ${h}:${m}:${s}`;
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    // ─── INTRO ─────────────────────────────────────────────────────────────────
+    const loadingTexts = ['INITIALIZING VANTA CORE...', 'ESTABLISHING SECURE LINK...', 'CONNECTING TO INTELLIGENCE NETWORK...', 'LOADING THREAT DATABASE...', 'SYSTEM READY — WELCOME, OPERATOR'];
+    let lt = 0;
+    const loadingEl = document.getElementById('loading-text');
+    const intro = document.getElementById('intro');
+    const mainContent = document.getElementById('main-content');
+    function cycleLoading() {
+      if (lt < loadingTexts.length) {
+        loadingEl.textContent = loadingTexts[lt]; lt++;
+        setTimeout(cycleLoading, lt < loadingTexts.length ? 600 : 400);
+      } else {
+        setTimeout(() => {
+          intro.classList.add('exit');
+          setTimeout(() => { intro.style.display = 'none'; mainContent.classList.add('visible'); }, 1000);
+        }, 500);
+      }
+    }
+    setTimeout(cycleLoading, 2800);
+
+    // ─── LIVE FEED ────────────────────────────────────────────────────────────────
+    const feedData = [{ type: 'PHISHING CAMPAIGN', loc: 'United States' }, { type: 'MALWARE SPREAD', loc: 'Brazil' }, { type: 'DATA EXFILTRATION', loc: 'Singapore' }, { type: 'UNAUTHORIZED ACCESS', loc: 'Germany' }, { type: 'DDOS ATTACK', loc: 'Japan' }, { type: 'CREDENTIAL STUFFING', loc: 'United Kingdom' }, { type: 'RANSOMWARE DEPLOY', loc: 'Ukraine' }, { type: 'SQL INJECTION', loc: 'India' }, { type: 'ZERO-DAY EXPLOIT', loc: 'South Korea' }, { type: 'SUPPLY CHAIN HIT', loc: 'Netherlands' }];
+    const feedTrack = document.getElementById('feed-track');
+    feedTrack.innerHTML = [...feedData, ...feedData].map(f => `<div class="feed-item"><span class="feed-type">${f.type}</span><span class="feed-loc">${f.loc}</span></div>`).join('');
+
+    // ─── BACKGROUND PARTICLES ─────────────────────────────────────────────────────
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgW, bgH, particles = [];
+    function resizeBg() { bgW = bgCanvas.width = window.innerWidth; bgH = bgCanvas.height = window.innerHeight; }
+    resizeBg(); window.addEventListener('resize', resizeBg);
+    class Particle {
+      constructor() { this.reset(); }
+      reset() { this.x = Math.random() * bgW; this.y = Math.random() * bgH; this.vx = (Math.random() - 0.5) * 0.2; this.vy = (Math.random() - 0.5) * 0.2; this.r = Math.random() * 1.2 + 0.2; this.alpha = Math.random() * 0.4 + 0.05; this.color = Math.random() > 0.6 ? '198,165,255' : '255,255,255'; }
+      update() { this.x += this.vx; this.y += this.vy; if (this.x < 0 || this.x > bgW || this.y < 0 || this.y > bgH) this.reset(); }
+      draw() { bgCtx.beginPath(); bgCtx.arc(this.x, this.y, this.r, 0, Math.PI * 2); bgCtx.fillStyle = `rgba(${this.color},${this.alpha})`; bgCtx.fill(); }
+    }
+    for (let i = 0; i < 200; i++) particles.push(new Particle());
+    function drawConnections() {
+      for (let i = 0; i < particles.length; i++) for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y, dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 100) { const alpha = (1 - dist / 100) * 0.06; bgCtx.beginPath(); bgCtx.moveTo(particles[i].x, particles[i].y); bgCtx.lineTo(particles[j].x, particles[j].y); bgCtx.strokeStyle = `rgba(123,46,255,${alpha})`; bgCtx.lineWidth = 0.5; bgCtx.stroke(); }
+      }
+    }
+    function animBg() { bgCtx.clearRect(0, 0, bgW, bgH); drawConnections(); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animBg); }
+    animBg();
+
+    // ─── HERO GLOBE ────────────────────────────────────────────────────────────────
+    const heroCanvas = document.getElementById('hero-canvas');
+    const heroCtx = heroCanvas.getContext('2d');
+    let heroW, heroH, globeRot = 0;
+    function resizeHero() { heroW = heroCanvas.width = heroCanvas.offsetWidth; heroH = heroCanvas.height = heroCanvas.offsetHeight; }
+    resizeHero();
+    window.addEventListener('resize', resizeHero);
+    const globe = { cx: 0, cy: 0, r: 250, nodes: [], arcs: [], orbits: [] };
+
+    // Generate pseudo-continents for a minimal map
+    for (let i = 0; i < 450; i++) {
+      const lat = (Math.random() - 0.5) * Math.PI;
+      const lon = Math.random() * Math.PI * 2;
+      const noise = Math.sin(lat * 5) * Math.cos(lon * 4) + Math.sin(lon * 6 + lat * 2);
+      if (noise > 0.4) {
+        globe.nodes.push({
+          lat, lon,
+          size: Math.random() * 1.2 + 0.4,
+          alpha: Math.random() * 0.8 + 0.2,
+          isCity: Math.random() > 0.92
+        });
+      }
+    }
+
+    // Data pulses between cities
+    const cities = globe.nodes.filter(n => n.isCity);
+    for (let i = 0; i < 80; i++) {
+      if (cities.length < 2) break;
+      const n1 = cities[Math.floor(Math.random() * cities.length)];
+      const n2 = cities[Math.floor(Math.random() * cities.length)];
+      globe.arcs.push({ n1, n2, progress: Math.random(), speed: 0.002 + Math.random() * 0.004, active: Math.random() > 0.4 });
+    }
+
+    // Orbit paths
+    for (let i = 0; i < 250; i++) {
+      const baseR = globe.r * (1.05 + Math.random() * 1.3);
+      const isElliptical = Math.random() > 0.35;
+      globe.orbits.push({
+        rx: baseR,
+        rz: isElliptical ? baseR * (0.2 + Math.random() * 0.6) : baseR,
+        tiltX: (Math.random() - 0.5) * Math.PI * 2,
+        tiltY: (Math.random() - 0.5) * Math.PI * 2,
+        tiltZ: (Math.random() - 0.5) * Math.PI * 2,
+        speed: (Math.random() > 0.5 ? 1 : -1) * (0.0005 + Math.random() * 0.0025),
+        particles: Array.from({ length: Math.random() > 0.5 ? Math.floor(Math.random() * 4) : 0 }, () => ({
+          angle: Math.random() * Math.PI * 2,
+          speed: 0.008 + Math.random() * 0.02,
+          size: Math.random() * 1.5 + 0.5
+        }))
+      });
+    }
+
+    function rotate3D(x, y, z, pitch, yaw, roll) {
+      let cx = Math.cos(pitch), sx = Math.sin(pitch);
+      let y1 = y * cx - z * sx, z1 = y * sx + z * cx;
+      let cy = Math.cos(yaw), sy = Math.sin(yaw);
+      let x2 = x * cy + z1 * sy, z2 = -x * sy + z1 * cy;
+      let cz = Math.cos(roll), sz = Math.sin(roll);
+      let x3 = x2 * cz - y1 * sz, y3 = x2 * sz + y1 * cz;
+      return { x: x3, y: y3, z: z2 };
+    }
+
+    function latLonToXY(lat, lon, rot, cx, cy, r) {
+      const al = lon + rot;
+      const x3 = r * Math.cos(lat) * Math.cos(al);
+      const y3 = r * Math.sin(lat);
+      const z3 = r * Math.cos(lat) * Math.sin(al);
+      return { x: cx + x3, y: cy - y3, z: z3 };
+    }
+
+    let hoverGlobe = false;
+    window.addEventListener('mousemove', e => {
+      const rect = heroCanvas.getBoundingClientRect(); const cx = rect.left + rect.width * 0.72; const cy = rect.top + rect.height * 0.45;
+      const dx = e.clientX - cx, dy = e.clientY - cy; const dist = Math.sqrt(dx * dx + dy * dy);
+      hoverGlobe = dist < globe.r;
+      const popup = document.getElementById('intel-popup');
+      if (hoverGlobe && Math.random() > 0.97) {
+        const threats = ['Ransomware', 'APT Intrusion', 'Data Exfil', 'DDoS', 'Zero-Day'], locs = ['Eastern Europe', 'Southeast Asia', 'North America', 'Middle East', 'East Asia'], sevs = ['CRITICAL', 'HIGH', 'MEDIUM'];
+        popup.style.left = (e.clientX + 20) + 'px'; popup.style.top = (e.clientY - 60) + 'px';
+        document.getElementById('popup-loc').textContent = locs[Math.floor(Math.random() * locs.length)];
+        document.getElementById('popup-type').textContent = threats[Math.floor(Math.random() * threats.length)];
+        document.getElementById('popup-sev').textContent = sevs[Math.floor(Math.random() * sevs.length)];
+        document.getElementById('popup-conf').textContent = Math.floor(Math.random() * 20 + 75) + '%';
+        popup.classList.add('show');
+      } else if (!hoverGlobe) popup.classList.remove('show');
+    });
+
+    function drawGlobe() {
+      const ctx = heroCtx; if (!heroW) return; ctx.clearRect(0, 0, heroW, heroH);
+      const cx = heroW * 0.72, cy = heroH * 0.45;
+
+      // Volumetric glow
+      const glow = ctx.createRadialGradient(cx, cy, globe.r * 0.8, cx, cy, globe.r * 2.5);
+      glow.addColorStop(0, 'rgba(138,43,226,0.15)');
+      glow.addColorStop(0.3, 'rgba(184,77,255,0.05)');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(cx, cy, globe.r * 2.5, 0, Math.PI * 2); ctx.fill();
+
+      // Sphere Background (Matte black + Obsidian with glossy reflection)
+      const sphereGrad = ctx.createRadialGradient(cx - globe.r * 0.3, cy - globe.r * 0.3, 0, cx, cy, globe.r);
+      sphereGrad.addColorStop(0, '#111111');
+      sphereGrad.addColorStop(0.4, '#080808');
+      sphereGrad.addColorStop(0.8, '#050505');
+      sphereGrad.addColorStop(1, '#020202');
+      ctx.fillStyle = sphereGrad; ctx.beginPath(); ctx.arc(cx, cy, globe.r, 0, Math.PI * 2); ctx.fill();
+
+      // Inner atmospheric haze
+      const innerHaze = ctx.createRadialGradient(cx, cy, globe.r * 0.7, cx, cy, globe.r);
+      innerHaze.addColorStop(0, 'transparent');
+      innerHaze.addColorStop(1, 'rgba(138,43,226,0.25)');
+      ctx.fillStyle = innerHaze; ctx.beginPath(); ctx.arc(cx, cy, globe.r, 0, Math.PI * 2); ctx.fill();
+
+      // Latitude / Longitude lines
+      ctx.strokeStyle = 'rgba(138,43,226,0.06)'; ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      for (let lat = -60; lat <= 60; lat += 30) {
+        for (let lon = 0; lon <= 360; lon += 5) {
+          const pos = latLonToXY(lat * Math.PI / 180, lon * Math.PI / 180, globeRot, cx, cy, globe.r);
+          if (lon === 0) ctx.moveTo(pos.x, pos.y); else ctx.lineTo(pos.x, pos.y);
+        }
+      }
+      for (let lon = 0; lon < 360; lon += 30) {
+        for (let lat = -90; lat <= 90; lat += 5) {
+          const pos = latLonToXY(lat * Math.PI / 180, lon * Math.PI / 180, globeRot, cx, cy, globe.r);
+          if (lat === -90) ctx.moveTo(pos.x, pos.y); else ctx.lineTo(pos.x, pos.y);
+        }
+      }
+      ctx.stroke();
+
+      // Draw back orbits
+      drawOrbits(ctx, cx, cy, true);
+
+      // Continents / Nodes
+      globe.nodes.forEach(n => {
+        const pos = latLonToXY(n.lat, n.lon, globeRot, cx, cy, globe.r);
+        if (pos.z < 0) return;
+        const alpha = n.alpha * (pos.z / globe.r);
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, n.isCity ? n.size * 1.5 : n.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(184,77,255,${alpha})`;
+        if (n.isCity) {
+          ctx.fillStyle = `rgba(217,179,255,${alpha + 0.2})`;
+          ctx.shadowColor = '#D9B3FF'; ctx.shadowBlur = 6;
+        }
+        ctx.fill(); ctx.shadowBlur = 0;
+      });
+
+      // Data pulses
+      globe.arcs.forEach(arc => {
+        if (!arc.active) { arc.progress += arc.speed; if (arc.progress > 1) { arc.progress = 0; arc.active = true; } return; }
+        const p1 = latLonToXY(arc.n1.lat, arc.n1.lon, globeRot, cx, cy, globe.r);
+        const p2 = latLonToXY(arc.n2.lat, arc.n2.lon, globeRot, cx, cy, globe.r);
+        if (p1.z < 0 || p2.z < 0) return;
+        arc.progress += arc.speed; if (arc.progress >= 1) { arc.progress = 0; arc.active = Math.random() > 0.3; }
+        const t = arc.progress; const midX = (p1.x + p2.x) / 2; const midY = (p1.y + p2.y) / 2 - 40;
+        const t0 = Math.max(0, t - 0.15);
+        ctx.beginPath(); ctx.strokeStyle = 'rgba(217,179,255,0.8)'; ctx.lineWidth = 1.5; ctx.shadowColor = '#D9B3FF'; ctx.shadowBlur = 4;
+        for (let i = 0; i <= 10; i++) {
+          const ti = t0 + (t - t0) * (i / 10);
+          const bx = (1 - ti) * (1 - ti) * p1.x + 2 * (1 - ti) * ti * midX + ti * ti * p2.x;
+          const by = (1 - ti) * (1 - ti) * p1.y + 2 * (1 - ti) * ti * midY + ti * ti * p2.y;
+          i === 0 ? ctx.moveTo(bx, by) : ctx.lineTo(bx, by);
+        }
+        ctx.stroke(); ctx.shadowBlur = 0;
+      });
+
+      // Draw front orbits
+      drawOrbits(ctx, cx, cy, false);
+
+      globeRot += hoverGlobe ? 0.001 : 0.002;
+    }
+
+    function drawOrbits(ctx, cx, cy, isBack) {
+      globe.orbits.forEach(orbit => {
+        orbit.tiltY += orbit.speed * 0.5;
+        orbit.tiltX += orbit.speed * 0.3;
+
+        const pts = [];
+        for (let i = 0; i <= 40; i++) {
+          const angle = (i / 40) * Math.PI * 2;
+          const x = Math.cos(angle) * orbit.rx;
+          const z = Math.sin(angle) * orbit.rz;
+          const pos = rotate3D(x, 0, z, orbit.tiltX, orbit.tiltY, orbit.tiltZ);
+          pts.push(pos);
+        }
+
+        ctx.lineWidth = 0.5;
+        ctx.strokeStyle = 'rgba(138,43,226,0.08)';
+        ctx.beginPath();
+        let isDrawing = false;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const midZ = (p1.z + p2.z) / 2;
+          const visible = isBack ? midZ < 0 : midZ >= 0;
+          if (visible) {
+            if (!isDrawing) { ctx.moveTo(cx + p1.x, cy - p1.y); isDrawing = true; }
+            ctx.lineTo(cx + p2.x, cy - p2.y);
+          } else {
+            isDrawing = false;
+          }
+        }
+        ctx.stroke();
+
+        orbit.particles.forEach(p => {
+          p.angle += p.speed * Math.sign(orbit.speed);
+          const px = Math.cos(p.angle) * orbit.rx;
+          const pz = Math.sin(p.angle) * orbit.rz;
+          const pos = rotate3D(px, 0, pz, orbit.tiltX, orbit.tiltY, orbit.tiltZ);
+
+          if (isBack ? pos.z < 0 : pos.z >= 0) {
+            // Trail
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(217,179,255,0.3)';
+            ctx.lineWidth = p.size * 0.6;
+            const trailAngle = p.angle - p.speed * Math.sign(orbit.speed) * 15;
+            const tx = Math.cos(trailAngle) * orbit.rx;
+            const tz = Math.sin(trailAngle) * orbit.rz;
+            const tpos = rotate3D(tx, 0, tz, orbit.tiltX, orbit.tiltY, orbit.tiltZ);
+            ctx.moveTo(cx + pos.x, cy - pos.y);
+            ctx.lineTo(cx + tpos.x, cy - tpos.y);
+            ctx.stroke();
+
+            // Spark
+            ctx.beginPath();
+            ctx.arc(cx + pos.x, cy - pos.y, p.size, 0, Math.PI * 2);
+            ctx.fillStyle = '#D9B3FF';
+            ctx.shadowColor = '#B84DFF';
+            ctx.shadowBlur = 8;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        });
+      });
+    }
+
+    function heroLoop() { resizeHero(); drawGlobe(); requestAnimationFrame(heroLoop); }
+    heroLoop();
+
+    // ─── SMALL GLOBE ─────────────────────────────────────────────────────────────
+    const globeCanvas = document.getElementById('globe-canvas'); const globeCtx = globeCanvas.getContext('2d'); let smallRot = 0; const smallNodes = [], smallArcs = [];
+    for (let i = 0; i < 60; i++) { const lat = (Math.random() - 0.5) * Math.PI, lon = Math.random() * Math.PI * 2, isHot = Math.random() > 0.75; smallNodes.push({ lat, lon, hot: isHot, pulse: Math.random() * Math.PI * 2 }); }
+    for (let i = 0; i < 15; i++) { const n1 = smallNodes[Math.floor(Math.random() * smallNodes.length)], n2 = smallNodes[Math.floor(Math.random() * smallNodes.length)]; smallArcs.push({ n1, n2, progress: Math.random(), speed: 0.004 + Math.random() * 0.003 }); }
+    function drawSmallGlobe() {
+      const c = globeCtx; const W = globeCanvas.width = globeCanvas.offsetWidth; const H = globeCanvas.height = globeCanvas.offsetHeight; c.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.42;
+      const g = c.createRadialGradient(cx, cy, R * 0.5, cx, cy, R * 1.4); g.addColorStop(0, 'rgba(123,46,255,0.08)'); g.addColorStop(1, 'transparent'); c.fillStyle = g; c.beginPath(); c.arc(cx, cy, R * 1.4, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = 'rgba(123,46,255,0.15)'; c.lineWidth = 0.5;
+      for (let lon = 0; lon < 360; lon += 30) { const lr = ((lon + smallRot * 180 / Math.PI) * Math.PI) / 180; if (Math.cos(lr) < 0) continue; c.beginPath(); c.globalAlpha = Math.max(0, Math.cos(lr)) * 0.3; for (let lat = -90; lat <= 90; lat += 6) { const la = lat * Math.PI / 180; const x = cx + R * Math.cos(la) * Math.cos(lr); const y = cy - R * Math.sin(la); lat === -90 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); }
+      c.globalAlpha = 1;
+      for (let lat = -60; lat <= 60; lat += 30) { const la = lat * Math.PI / 180; const yr = cy - R * Math.sin(la); const rr = R * Math.cos(la); c.beginPath(); c.globalAlpha = 0.2; c.ellipse(cx, yr, rr, rr * 0.35, 0, 0, Math.PI * 2); c.stroke(); } c.globalAlpha = 1;
+      smallArcs.forEach(arc => { const p1 = latLonToXY(arc.n1.lat, arc.n1.lon, smallRot, cx, cy, R); const p2 = latLonToXY(arc.n2.lat, arc.n2.lon, smallRot, cx, cy, R); if (p1.z < 0 || p2.z < 0) return; arc.progress += arc.speed; if (arc.progress > 1) arc.progress = 0; const t = arc.progress, t0 = Math.max(0, t - 0.2); const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2 - 30; c.beginPath(); c.strokeStyle = 'rgba(198,165,255,0.6)'; c.lineWidth = 1; for (let i = 0; i <= 8; i++) { const ti = t0 + (t - t0) * (i / 8); const bx = (1 - ti) * (1 - ti) * p1.x + 2 * (1 - ti) * ti * mx + ti * ti * p2.x; const by = (1 - ti) * (1 - ti) * p1.y + 2 * (1 - ti) * ti * my + ti * ti * p2.y; i === 0 ? c.moveTo(bx, by) : c.lineTo(bx, by); } c.stroke(); });
+      const t = Date.now() * 0.003;
+      smallNodes.forEach(n => { const pos = latLonToXY(n.lat, n.lon, smallRot, cx, cy, R); if (pos.z < 0) return; const alpha = 0.4 + (pos.z / R) * 0.5; const pSize = n.hot ? (1.5 + Math.sin(t + n.pulse) * 0.5) : 1; c.beginPath(); c.arc(pos.x, pos.y, pSize * 1.5, 0, Math.PI * 2); c.fillStyle = n.hot ? `rgba(255,59,107,${alpha})` : `rgba(198,165,255,${alpha * 0.7})`; if (n.hot) { c.shadowColor = 'rgba(255,59,107,0.8)'; c.shadowBlur = 6; } c.fill(); c.shadowBlur = 0; });
+      smallRot += 0.004; requestAnimationFrame(drawSmallGlobe);
+    }
+    drawSmallGlobe();
+
+    // ─── PREDICTION CHART ─────────────────────────────────────────────────────────
+    const predCanvas = document.getElementById('prediction-canvas'); const predCtx = predCanvas.getContext('2d');
+    function drawPrediction() {
+      const W = predCanvas.width = predCanvas.offsetWidth; const H = predCanvas.height = predCanvas.offsetHeight; const c = predCtx; c.clearRect(0, 0, W, H);
+      const pad = 40; const t = Date.now() * 0.001;
+      c.strokeStyle = 'rgba(255,255,255,0.04)'; c.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) { const y = pad + ((H - pad * 2) / 5) * i; c.beginPath(); c.moveTo(pad, y); c.lineTo(W - pad, y); c.stroke(); }
+      for (let i = 0; i <= 8; i++) { const x = pad + ((W - pad * 2) / 8) * i; c.beginPath(); c.moveTo(x, pad); c.lineTo(x, H - pad); c.stroke(); }
+      const histPoints = 20, futurePoints = 8, totalPoints = histPoints + futurePoints;
+      const xStep = (W - pad * 2) / (totalPoints - 1);
+      function generateLine(seed, amplitude, offset, noise) { return Array.from({ length: totalPoints }, (_, i) => { const base = offset + amplitude * Math.sin(i * 0.4 + seed); const n = noise * (Math.sin(i * 2.3 + seed * 1.7) * 0.5 + Math.sin(i * 5.1 + seed) * 0.3); const trend = i > histPoints ? i * 0.008 * amplitude : 0; return Math.max(0.05, Math.min(0.95, base + n + trend)); }); }
+      const threatLine = generateLine(1.2, 0.2, 0.5, 0.08); const predLine = generateLine(2.1, 0.15, 0.35, 0.06);
+      function drawLine(points, color, dashed, alpha = 1) { c.beginPath(); c.globalAlpha = alpha; c.strokeStyle = color; c.lineWidth = 1.5; if (dashed) c.setLineDash([4, 6]); else c.setLineDash([]); points.forEach((v, i) => { const x = pad + i * xStep; const y = H - pad - v * (H - pad * 2); i === 0 ? c.moveTo(x, y) : c.lineTo(x, y); }); c.stroke(); c.globalAlpha = 1; c.setLineDash([]); }
+      c.fillStyle = 'rgba(123,46,255,0.03)'; c.fillRect(pad + histPoints * xStep, pad, (futurePoints - 1) * xStep, H - pad * 2);
+      c.setLineDash([3, 5]); c.strokeStyle = 'rgba(198,165,255,0.2)'; c.lineWidth = 1; c.beginPath(); c.moveTo(pad + histPoints * xStep, pad); c.lineTo(pad + histPoints * xStep, H - pad); c.stroke(); c.setLineDash([]);
+      c.font = '9px JetBrains Mono, monospace'; c.fillStyle = 'rgba(198,165,255,0.4)'; c.fillText('NOW', pad + histPoints * xStep + 6, pad + 14); c.fillText('FORECAST', pad + histPoints * xStep + 6, pad + 26);
+      drawLine(threatLine.slice(0, histPoints + 1), 'rgba(198,165,255,0.8)', false); drawLine(threatLine.slice(histPoints), '#c6a5ff', true, 0.6); drawLine(predLine.slice(0, histPoints + 1), 'rgba(255,59,107,0.6)', false); drawLine(predLine.slice(histPoints), '#ff3b6b', true, 0.4);
+      c.font = '8px JetBrains Mono, monospace'; c.fillStyle = 'rgba(255,255,255,0.2)'; const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      for (let i = 0; i < 9; i++) { const x = pad + (i * 3) * xStep; if (x > W - pad) break; c.fillText(months[i % 12], x - 10, H - pad + 14); }
+      c.fillStyle = 'rgba(198,165,255,0.7)'; c.fillRect(pad, pad + 4, 20, 2); c.fillStyle = 'rgba(255,255,255,0.3)'; c.font = '8px JetBrains Mono, monospace'; c.fillText('THREAT INDEX', pad + 26, pad + 10);
+      c.fillStyle = 'rgba(255,59,107,0.7)'; c.fillRect(pad + 130, pad + 4, 20, 2); c.fillText('RISK FORECAST', pad + 156, pad + 10);
+      requestAnimationFrame(drawPrediction);
+    }
+    drawPrediction();
+
+    // ─── ARCHITECTURE DIAGRAM ─────────────────────────────────────────────────────
+    const archCanvas = document.getElementById('arch-canvas'); const archCtx = archCanvas.getContext('2d');
+    const archNodes = [{ label: 'COLLECTION', sub: 'Intelligence Layer', x: 0.5, y: 0.12, r: 36, color: '#9d5cff' }, { label: 'CORRELATION', sub: 'Data Engine', x: 0.25, y: 0.4, r: 32, color: '#7b2eff' }, { label: 'AI ANALYSIS', sub: 'Neural Module', x: 0.75, y: 0.4, r: 32, color: '#c6a5ff' }, { label: 'VISUALIZATION', sub: 'Network Layer', x: 0.15, y: 0.72, r: 28, color: '#7b2eff' }, { label: 'RESPONSE', sub: 'Framework', x: 0.5, y: 0.82, r: 30, color: '#9d5cff' }, { label: 'REPORTING', sub: 'Analytics', x: 0.85, y: 0.72, r: 28, color: '#7b2eff' }];
+    const archEdges = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 5], [1, 4], [2, 4], [3, 4], [4, 5]];
+    let archPulses = archEdges.map(() => ({ t: Math.random() }));
+    function drawArch() {
+      const W = archCanvas.width = archCanvas.offsetWidth; const H = archCanvas.height = archCanvas.offsetHeight; const c = archCtx; c.clearRect(0, 0, W, H);
+      archEdges.forEach(([a, b], i) => { const n1 = archNodes[a], n2 = archNodes[b]; const x1 = n1.x * W, y1 = n1.y * H, x2 = n2.x * W, y2 = n2.y * H; c.beginPath(); c.strokeStyle = 'rgba(123,46,255,0.25)'; c.lineWidth = 1; c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); archPulses[i].t += 0.008; if (archPulses[i].t > 1) archPulses[i].t = 0; const t = archPulses[i].t; const px = x1 + (x2 - x1) * t; const py = y1 + (y2 - y1) * t; c.beginPath(); c.arc(px, py, 3, 0, Math.PI * 2); c.fillStyle = 'rgba(198,165,255,0.8)'; c.shadowColor = 'rgba(198,165,255,0.9)'; c.shadowBlur = 8; c.fill(); c.shadowBlur = 0; });
+      archNodes.forEach(n => { const x = n.x * W, y = n.y * H; c.beginPath(); c.arc(x, y, n.r + 8, 0, Math.PI * 2); c.strokeStyle = `${n.color}22`; c.lineWidth = 1; c.stroke(); c.beginPath(); c.arc(x, y, n.r, 0, Math.PI * 2); const grad = c.createRadialGradient(x - n.r * 0.2, y - n.r * 0.2, 0, x, y, n.r); grad.addColorStop(0, `${n.color}40`); grad.addColorStop(1, `${n.color}10`); c.fillStyle = grad; c.fill(); c.beginPath(); c.arc(x, y, n.r, 0, Math.PI * 2); c.strokeStyle = `${n.color}60`; c.lineWidth = 1; c.stroke(); c.font = 'bold 9px Sora, sans-serif'; c.fillStyle = 'rgba(255,255,255,0.9)'; c.textAlign = 'center'; c.fillText(n.label, x, y + 3); c.font = '7px JetBrains Mono, monospace'; c.fillStyle = 'rgba(255,255,255,0.3)'; c.fillText(n.sub, x, y + 16); });
+      requestAnimationFrame(drawArch);
+    }
+    drawArch();
+
+    // ─── AI TERMINAL ──────────────────────────────────────────────────────────────
+    const convo = [{ role: 'operator', text: 'VANTA, analyze current threat landscape.' }, { role: 'vanta', text: 'Elevated malicious activity detected across 12 regions. Ransomware campaigns have increased 34% in the past 72 hours. Three new APT groups identified operating in Eastern Europe and Southeast Asia. Risk classification: HIGH.' }, { role: 'operator', text: 'Identify the most critical active threat.' }, { role: 'vanta', text: 'PRIORITY ALERT: Threat actor designated PHANTOM NEXUS is deploying a novel zero-day exploit against critical infrastructure targets in 7 countries. Confidence: 94%. Recommend immediate defensive posture adjustment.' }];
+    const aiBody = document.getElementById('ai-body'); let msgIdx = 0, isTyping = false;
+    function typeMessage(text, el, callback) { el.textContent = ''; let i = 0; const cursor = document.createElement('span'); cursor.className = 'ai-cursor'; el.appendChild(cursor); const iv = setInterval(() => { if (i < text.length) { el.insertBefore(document.createTextNode(text[i]), cursor); i++; } else { clearInterval(iv); cursor.remove(); if (callback) callback(); } }, 18); }
+    function showNextMessage() { if (msgIdx >= convo.length) return; const msg = convo[msgIdx]; const div = document.createElement('div'); div.className = 'ai-message'; div.innerHTML = `<div class="ai-role ${msg.role}">${msg.role === 'operator' ? 'OPERATOR' : 'VANTA AI'}</div><div class="ai-text"></div>`; aiBody.appendChild(div); setTimeout(() => { div.classList.add('visible'); const textEl = div.querySelector('.ai-text'); typeMessage(msg.text, textEl, () => { msgIdx++; if (msgIdx < convo.length) setTimeout(showNextMessage, 800); }); }, 100); aiBody.scrollTop = aiBody.scrollHeight; }
+    const observer = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting && msgIdx === 0) setTimeout(showNextMessage, 600); }); }, { threshold: 0.3 });
+    observer.observe(document.getElementById('ai-analyst'));
+    const aiInput = document.getElementById('ai-input'); const aiSend = document.getElementById('ai-send');
+    async function sendQuery() { const text = aiInput.value.trim(); if (!text || isTyping) return; isTyping = true; aiInput.value = ''; const opDiv = document.createElement('div'); opDiv.className = 'ai-message visible'; opDiv.innerHTML = `<div class="ai-role operator">OPERATOR</div><div class="ai-text">${text}</div>`; aiBody.appendChild(opDiv); const responses = ['Processing intelligence query. Cross-referencing threat database... Analyzing behavioral patterns across 847 active indicators. Assessment complete: Elevated risk profile detected with high confidence correlation to known APT tactics.', 'Intelligence analysis initiated. 12,400 threat signals processed. Identified 3 convergent attack vectors targeting financial infrastructure. Attribution confidence: 87%. Recommended action: DEFCON escalation to Level 3.', 'Threat correlation complete. Novel malware signature detected with 99.2% confidence. Associated with VOID SERPENT threat group. Lateral movement indicators present. Immediate containment recommended.', 'Scanning global threat horizon... 4 emerging campaigns detected in early reconnaissance phase. Predictive modeling suggests 78% probability of coordinated attack within 48 hours. Risk level: CRITICAL.']; const resp = responses[Math.floor(Math.random() * responses.length)]; setTimeout(() => { const vantaDiv = document.createElement('div'); vantaDiv.className = 'ai-message'; vantaDiv.innerHTML = `<div class="ai-role vanta">VANTA AI</div><div class="ai-text"></div>`; aiBody.appendChild(vantaDiv); setTimeout(() => { vantaDiv.classList.add('visible'); const textEl = vantaDiv.querySelector('.ai-text'); typeMessage(resp, textEl, () => { isTyping = false; }); }, 100); aiBody.scrollTop = aiBody.scrollHeight; }, 600); }
+    aiSend.addEventListener('click', sendQuery); aiInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendQuery(); });
+
+    // ─── TRAIL CANVAS ────────────────────────────────────────────────────────────
+    const tc = document.getElementById('trail-canvas'); const tcx = tc.getContext('2d'); const trails = [];
+    document.addEventListener('mousemove', e => { for (let i = 0; i < 2; i++) trails.push({ x: e.clientX + (Math.random() - 0.5) * 6, y: e.clientY + (Math.random() - 0.5) * 6, r: Math.random() * 2.5 + 0.5, alpha: 0.5 + Math.random() * 0.3, vx: (Math.random() - 0.5) * 0.6, vy: -Math.random() * 0.8 - 0.2, life: 1 }); });
+    function animTrail() { tc.width = window.innerWidth; tc.height = window.innerHeight; tcx.clearRect(0, 0, tc.width, tc.height); for (let i = trails.length - 1; i >= 0; i--) { const p = trails[i]; p.x += p.vx; p.y += p.vy; p.life -= 0.04; if (p.life <= 0) { trails.splice(i, 1); continue; } tcx.beginPath(); tcx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2); tcx.fillStyle = `rgba(198,165,255,${p.alpha * p.life})`; tcx.fill(); } requestAnimationFrame(animTrail); }
+    animTrail();
+
+    // ─── COUNTER ANIMATION ───────────────────────────────────────────────────────
+    function countUp(el, target, suffix = '', duration = 2200) { const start = performance.now(); const isDecimal = String(target).includes('.'); (function tick(now) { const p = Math.min((now - start) / duration, 1); const eased = 1 - Math.pow(1 - p, 4); const val = target * eased; el.textContent = isDecimal ? val.toFixed(1) : Math.floor(val).toLocaleString(); if (p < 1) requestAnimationFrame(tick); else el.textContent = target.toLocaleString() + suffix; })(start); }
+    const statsObserver = new IntersectionObserver(entries => { entries.forEach(e => { if (!e.isIntersecting) return; statsObserver.disconnect(); const nums = document.querySelectorAll('.stat-num'); countUp(nums[0], 18392); countUp(nums[1], 2482); countUp(nums[2], 47); }); }, { threshold: 0.5 });
+    statsObserver.observe(document.getElementById('hero'));
+
+    // ─── MATRIX RAIN ─────────────────────────────────────────────────────────────
+    const rc = document.getElementById('rain-canvas'); const rcx = rc.getContext('2d'); const cols = []; const chars = '0123456789ABCDEF'; const fontSize = 11;
+    function initRain() { rc.width = window.innerWidth; rc.height = window.innerHeight; const count = Math.floor(rc.width / 22); for (let i = cols.length; i < count; i++) cols.push({ x: i * 22 + 4, y: Math.random() * rc.height, speed: 0.4 + Math.random() * 0.5 }); }
+    window.addEventListener('resize', initRain); initRain();
+    function animRain() { rcx.fillStyle = 'rgba(5,5,5,0.08)'; rcx.fillRect(0, 0, rc.width, rc.height); rcx.font = `${fontSize}px JetBrains Mono, monospace`; cols.forEach(col => { const c = chars[Math.floor(Math.random() * chars.length)]; rcx.fillStyle = `rgba(123,46,255,${0.3 + Math.random() * 0.3})`; rcx.fillText(c, col.x, col.y); col.y += col.speed * fontSize; if (col.y > rc.height && Math.random() > 0.975) col.y = -fontSize; }); requestAnimationFrame(animRain); }
+    animRain();
+
+    // ═══════════════════════════════════════════════════════════════════════════════
+    //  NEW PREMIUM EFFECTS
+    // ═══════════════════════════════════════════════════════════════════════════════
+
+    // ─── NEON VEIN / CIRCUIT LINES ────────────────────────────────────────────────
+    const veinCanvas = document.getElementById('vein-canvas');
+    const veinCtx = veinCanvas.getContext('2d');
+
+    const veins = Array.from({ length: 14 }, (_, idx) => ({
+      pts: Array.from({ length: 4 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vx: (Math.random() - 0.5) * 0.12,
+        vy: (Math.random() - 0.5) * 0.12,
+      })),
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.002 + Math.random() * 0.0025,
+      hue: 250 + Math.random() * 60, // deep purple to lavender
+      width: 0.4 + Math.random() * 1.2,
+      pulseT: Math.random(),
+      pulseSpeed: 0.008 + Math.random() * 0.006,
+    }));
+
+    function drawVeinLines() {
+      const W = veinCanvas.width = window.innerWidth;
+      const H = veinCanvas.height = window.innerHeight;
+      veinCtx.clearRect(0, 0, W, H);
+
+      veins.forEach(vein => {
+        vein.pts.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < -50) { p.x = -50; p.vx = Math.abs(p.vx); }
+          if (p.x > W + 50) { p.x = W + 50; p.vx = -Math.abs(p.vx); }
+          if (p.y < -50) { p.y = -50; p.vy = Math.abs(p.vy); }
+          if (p.y > H + 50) { p.y = H + 50; p.vy = -Math.abs(p.vy); }
+        });
+
+        vein.phase += vein.speed;
+        const baseAlpha = (Math.sin(vein.phase) * 0.5 + 0.5) * 0.45 + 0.05;
+
+        const [p0, p1, p2, p3] = vein.pts;
+        const grad = veinCtx.createLinearGradient(p0.x, p0.y, p3.x, p3.y);
+        grad.addColorStop(0, 'transparent');
+        grad.addColorStop(0.25, `hsla(${vein.hue}, 90%, 76%, ${baseAlpha * 0.4})`);
+        grad.addColorStop(0.5, `hsla(${vein.hue}, 100%, 82%, ${baseAlpha})`);
+        grad.addColorStop(0.75, `hsla(${vein.hue + 15}, 90%, 78%, ${baseAlpha * 0.4})`);
+        grad.addColorStop(1, 'transparent');
+
+        // Draw the vein line
+        veinCtx.beginPath();
+        veinCtx.moveTo(p0.x, p0.y);
+        veinCtx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+        veinCtx.strokeStyle = grad;
+        veinCtx.lineWidth = vein.width;
+        veinCtx.shadowColor = `hsla(${vein.hue}, 100%, 78%, 0.7)`;
+        veinCtx.shadowBlur = 10;
+        veinCtx.stroke();
+        veinCtx.shadowBlur = 0;
+
+        // Traveling pulse dot along the bezier
+        vein.pulseT += vein.pulseSpeed;
+        if (vein.pulseT > 1) vein.pulseT = 0;
+        const t = vein.pulseT;
+        const mt = 1 - t;
+        const bx = mt * mt * mt * p0.x + 3 * mt * mt * t * p1.x + 3 * mt * t * t * p2.x + t * t * t * p3.x;
+        const by = mt * mt * mt * p0.y + 3 * mt * mt * t * p1.y + 3 * mt * t * t * p2.y + t * t * t * p3.y;
+
+        veinCtx.beginPath();
+        veinCtx.arc(bx, by, 2.5, 0, Math.PI * 2);
+        veinCtx.fillStyle = `hsla(${vein.hue}, 100%, 92%, ${baseAlpha * 1.8})`;
+        veinCtx.shadowColor = `hsla(${vein.hue}, 100%, 85%, 1)`;
+        veinCtx.shadowBlur = 18;
+        veinCtx.fill();
+        veinCtx.shadowBlur = 0;
+      });
+
+      requestAnimationFrame(drawVeinLines);
+    }
+    drawVeinLines();
+
+    // ─── MICRO NEON FLOATING ORBS ─────────────────────────────────────────────────
+    const microCanvas = document.getElementById('micro-canvas');
+    const microCtx = microCanvas.getContext('2d');
+
+    const microOrbs = Array.from({ length: 22 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.28,
+      r: 2 + Math.random() * 5,
+      hue: 245 + Math.random() * 80, // purple to lavender to blue-lavender
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.008 + Math.random() * 0.012,
+      brightness: 0.25 + Math.random() * 0.45,
+    }));
+
+    function drawMicroOrbs() {
+      const W = microCanvas.width = window.innerWidth;
+      const H = microCanvas.height = window.innerHeight;
+      microCtx.clearRect(0, 0, W, H);
+
+      microOrbs.forEach(orb => {
+        orb.x += orb.vx; orb.y += orb.vy;
+        if (orb.x < -30) orb.x = W + 30;
+        if (orb.x > W + 30) orb.x = -30;
+        if (orb.y < -30) orb.y = H + 30;
+        if (orb.y > H + 30) orb.y = -30;
+
+        orb.phase += orb.speed;
+        const pulse = Math.sin(orb.phase) * 0.35 + 0.65;
+        const alpha = orb.brightness * pulse;
+        const radius = orb.r * (0.75 + pulse * 0.4);
+
+        // Outer halo glow
+        const grd = microCtx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, radius * 5);
+        grd.addColorStop(0, `hsla(${orb.hue}, 100%, 78%, ${alpha * 0.55})`);
+        grd.addColorStop(0.3, `hsla(${orb.hue}, 100%, 65%, ${alpha * 0.25})`);
+        grd.addColorStop(1, 'transparent');
+        microCtx.fillStyle = grd;
+        microCtx.beginPath();
+        microCtx.arc(orb.x, orb.y, radius * 5, 0, Math.PI * 2);
+        microCtx.fill();
+
+        // Core bright dot
+        microCtx.beginPath();
+        microCtx.arc(orb.x, orb.y, radius, 0, Math.PI * 2);
+        microCtx.fillStyle = `hsla(${orb.hue}, 100%, 92%, ${alpha * 0.9})`;
+        microCtx.shadowColor = `hsla(${orb.hue}, 100%, 80%, 1)`;
+        microCtx.shadowBlur = radius * 4;
+        microCtx.fill();
+        microCtx.shadowBlur = 0;
+      });
+
+      requestAnimationFrame(drawMicroOrbs);
+    }
+    drawMicroOrbs();
+
+    // ─── HOLOGRAPHIC SCANNER SWEEP ────────────────────────────────────────────────
+    const scanLine = document.getElementById('holo-scan-line');
+    const scanGlow = document.getElementById('holo-scan-glow');
+    const scanAfterburn = document.getElementById('holo-scan-afterburn');
+
+    let scanRaf = null;
+
+    function triggerScan() {
+      const H = window.innerHeight;
+      const duration = 5500 + Math.random() * 3000;
+      let start = null;
+
+      function animScan(ts) {
+        if (!start) start = ts;
+        const progress = (ts - start) / duration;
+        if (progress >= 1) {
+          scanLine.style.opacity = '0';
+          scanGlow.style.opacity = '0';
+          scanAfterburn.style.opacity = '0';
+          // Schedule next scan with randomized delay
+          setTimeout(triggerScan, 9000 + Math.random() * 14000);
+          return;
+        }
+
+        const y = progress * H;
+        // Fade in fast, hold, fade out near end
+        const fadeIn = Math.min(progress * 30, 1);
+        const fadeOut = 1 - Math.max(0, (progress - 0.88) * 8);
+        const opacity = fadeIn * fadeOut;
+
+        // Slight chromatic aberration: R line slightly above, B line slightly below
+        scanLine.style.transform = `translateY(${y}px)`;
+        scanLine.style.opacity = opacity;
+        scanGlow.style.transform = `translateY(${Math.max(0, y - 95)}px)`;
+        scanGlow.style.opacity = opacity * 0.9;
+        scanAfterburn.style.transform = `translateY(${Math.max(0, y - 12)}px)`;
+        scanAfterburn.style.opacity = opacity * 0.6;
+
+        scanRaf = requestAnimationFrame(animScan);
+      }
+
+      scanRaf = requestAnimationFrame(animScan);
+    }
+
+    // First scan fires after intro completes
+    setTimeout(triggerScan, 5500);
+
+    // ─── HOLOGRAPHIC CARD TILT + RAINBOW SHEEN ────────────────────────────────────
+    const holoCards = document.querySelectorAll('.actor-card, .mission-card');
+
+    holoCards.forEach(card => {
+      // Create sheen element
+      const sheen = document.createElement('div');
+      sheen.className = 'holo-sheen';
+      card.appendChild(sheen);
+
+      let tiltRaf = null;
+
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        const cx = x - 0.5, cy = y - 0.5;
+
+        // Perspective tilt
+        const rotX = -cy * 14;
+        const rotY = cx * 14;
+
+        // Hue based on cursor position across card
+        const hue = Math.round(x * 320 + 200); // range: 200-520 (lavender → cyan → green → gold)
+        const saturedHue = hue % 360;
+
+        if (tiltRaf) cancelAnimationFrame(tiltRaf);
+        tiltRaf = requestAnimationFrame(() => {
+          card.style.transform = `perspective(700px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(12px)`;
+          sheen.style.background = `
+        radial-gradient(ellipse 80% 80% at ${x * 100}% ${y * 100}%,
+          hsla(${saturedHue}, 90%, 82%, 0.22) 0%,
+          hsla(${(saturedHue + 60) % 360}, 85%, 75%, 0.12) 30%,
+          hsla(${(saturedHue + 120) % 360}, 80%, 70%, 0.07) 55%,
+          transparent 75%
+        )
+      `;
+          sheen.style.opacity = '1';
+        });
+      });
+
+      card.addEventListener('mouseleave', () => {
+        if (tiltRaf) cancelAnimationFrame(tiltRaf);
+        card.style.transform = '';
+        sheen.style.opacity = '0';
+      });
+    });
+
+    // ─── RADAR RING PULSE ─────────────────────────────────────────────────────────
+    // Periodic concentric ring pulses from screen center, very subtle
+    const radarCanvas = document.createElement('canvas');
+    radarCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+    document.body.appendChild(radarCanvas);
+    const radarCtx = radarCanvas.getContext('2d');
+
+    const radarRings = [];
+
+    function spawnRing() {
+      radarRings.push({ r: 0, alpha: 0.12, speed: 1.2 + Math.random() * 0.8 });
+      setTimeout(spawnRing, 3000 + Math.random() * 5000);
+    }
+    setTimeout(spawnRing, 7000); // start after intro
+
+    function drawRadar() {
+      const W = radarCanvas.width = window.innerWidth;
+      const H = radarCanvas.height = window.innerHeight;
+      radarCtx.clearRect(0, 0, W, H);
+
+      const cx = W / 2, cy = H * 0.45;
+      const maxR = Math.sqrt(cx * cx + cy * cy) * 1.2;
+
+      for (let i = radarRings.length - 1; i >= 0; i--) {
+        const ring = radarRings[i];
+        ring.r += ring.speed;
+        ring.alpha = 0.12 * (1 - ring.r / maxR);
+
+        if (ring.r > maxR || ring.alpha <= 0) { radarRings.splice(i, 1); continue; }
+
+        radarCtx.beginPath();
+        radarCtx.arc(cx, cy, ring.r, 0, Math.PI * 2);
+        radarCtx.strokeStyle = `rgba(198,165,255,${ring.alpha})`;
+        radarCtx.lineWidth = 1;
+        radarCtx.stroke();
+      }
+
+      requestAnimationFrame(drawRadar);
+    }
+    drawRadar();
+  // Intro scanner is handled via pure CSS scan line animation
+  </script>
+</body>
+
+</html>
